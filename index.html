@@ -1,0 +1,1840 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AC8 Online — ฐานข้อมูลและแผนอัปเกรดคลังเครื่องบิน (34 ลำ)</title>
+  <style>
+    :root {
+      --bg: #0b111b;
+      --surface: #111b2b;
+      --surface-2: #172438;
+      --surface-hover: #1d2d45;
+      --border: #243652;
+      --ink: #e8eef7;
+      --muted: #93a6c2;
+      --brand: #38bdf8;
+      --brand-ink: #07131e;
+      --accent: #f59e0b;
+      --fighter: #38bdf8;
+      --multirole: #a855f7;
+      --attacker: #ef4444;
+      --ew: #22c55e;
+      --success: #10b981;
+      --radius: 10px;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    /* Header & Resource Bar */
+    .app-header {
+      background: linear-gradient(180deg, #132036 0%, #0e1726 100%);
+      border-bottom: 1px solid var(--border);
+      padding: var(--space-4) var(--space-6);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .brand-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--brand);
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+    }
+    .app-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .app-subtitle {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .resource-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .res-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .res-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .res-input {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #ffffff;
+      font: inherit;
+      font-weight: 700;
+      width: 86px;
+      text-align: right;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .res-input:hover, .res-input:focus {
+      border-color: var(--brand);
+      background: rgba(56, 189, 248, 0.08);
+      outline: none;
+    }
+    .res-input.narrow {
+      width: 54px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-6);
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: var(--space-3);
+    }
+    .tab-btn {
+      font: inherit;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-btn:hover {
+      background: var(--surface-hover);
+      color: var(--ink);
+    }
+    .tab-btn.active {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+    }
+    .tab-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .filters-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      flex: 1;
+    }
+    .search-input, .select-input {
+      font: inherit;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .search-input {
+      min-width: 240px;
+      flex: 1;
+      max-width: 360px;
+    }
+    .search-input:focus, .select-input:focus {
+      outline: 2px solid var(--brand);
+      border-color: transparent;
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--brand);
+    }
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+    }
+    .btn-primary:hover {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Table Styles */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+    th {
+      background: #142136;
+      color: #b4c6e0;
+      font-weight: 700;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      user-select: none;
+    }
+    th.sortable {
+      cursor: pointer;
+    }
+    th.sortable:hover {
+      color: #ffffff;
+      background: #1a2b46;
+    }
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(36, 54, 82, 0.65);
+      vertical-align: top;
+    }
+    tr:hover td {
+      background: var(--surface-hover);
+    }
+    tr.row-clickable {
+      cursor: pointer;
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Role & Status Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .role-Fighter {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .role-Multirole {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+    .role-Attacker {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .role-EW {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .status-max {
+      color: #34d399;
+      font-weight: 700;
+    }
+    .status-queue {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+    .status-owned {
+      color: #93c5fd;
+    }
+    .status-unowned {
+      color: var(--muted);
+    }
+
+    .link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--brand);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .link-chip:hover {
+      background: rgba(56, 189, 248, 0.2);
+      text-decoration: none;
+    }
+
+    .spw-tag {
+      display: inline-block;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 12px;
+      color: #f1f5f9;
+    }
+    .note-text {
+      min-width: 280px;
+      max-width: 460px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    /* Modal for Editing & Backup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 18, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-4);
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      padding: var(--space-6);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+    .form-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .form-field input, .form-field textarea, .form-field select {
+      font: inherit;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .form-field textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--border);
+    }
+
+    .empty-state {
+      padding: var(--space-8);
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: var(--space-4); }
+      .app-header { padding: var(--space-3) var(--space-4); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <span class="brand-badge">AC8 ONLINE v1.02</span>
+        <div>
+          <h1 class="app-title">ฐานข้อมูลและแผนอัปเกรดคลังเครื่องบินครบ 34 ลำ</h1>
+          <p class="app-subtitle">คลิกที่รหัส/ชื่อเครื่องบินเพื่อเปิด ac8-database • คลิกที่แถวเพื่อแก้ไขสถานะเลเวลหรือหมายเหตุ (บันทึกอัตโนมัติในเบราว์เซอร์ & สำรอง JSON สำหรับ GitHub)</p>
+        </div>
+      </div>
+
+      <div class="resource-bar" aria-label="ทรัพยากรในคลัง">
+        <div class="res-pill">
+          <span class="res-label">💰 Zoll:</span>
+          <input type="text" id="res-zoll" class="res-input" value="261,890" aria-label="จำนวนเงิน Zoll">
+        </div>
+        <div class="res-pill">
+          <span class="res-label">📁 แปลนทอง:</span>
+          <input type="text" id="res-gold" class="res-input narrow" value="1" aria-label="จำนวนแปลนสีทอง">
+        </div>
+        <div class="res-pill">
+          <span class="res-label">💾 XP Memory:</span>
+          <input type="text" id="res-xp" class="res-input narrow" value="78" aria-label="จำนวนแผ่น COMBAT XP Memory">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs-nav" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="sheet1" role="tab" aria-selected="true">
+        1_ฐานข้อมูลครบ34ลำ_Online
+      </button>
+      <button type="button" class="tab-btn" data-tab="sheet2" role="tab" aria-selected="false">
+        2_แผนอัปเกรดคลังของคุณ
+      </button>
+      <button type="button" class="tab-btn" data-tab="sheet3" role="tab" aria-selected="false">
+        3_เทียบดาเมจจริงครบ34ลำ
+      </button>
+    </nav>
+
+    <section class="toolbar" aria-label="ตัวกรองและจัดการข้อมูล">
+      <div class="filters-group" id="filters-area">
+        <input type="search" id="search-input" class="search-input" placeholder="ค้นหาชื่อเครื่องบิน, รหัส, อาวุธ (เช่น HPAA, LASM, Lv.25)..." aria-label="ค้นหาข้อมูล">
+        <select id="role-filter" class="select-input" aria-label="กรองตามคลาส">
+          <option value="ALL">ทุกคลาส (All Roles)</option>
+          <option value="Fighter">Fighter</option>
+          <option value="Multirole">Multirole</option>
+          <option value="Attacker">Attacker</option>
+          <option value="EW">EW</option>
+        </select>
+        <select id="status-filter" class="select-input" aria-label="กรองตามสถานะในคลัง">
+          <option value="ALL">ทุกสถานะในคลัง</option>
+          <option value="MAX">ตันเพดานแล้ว (ดรอป XP 100%)</option>
+          <option value="LV25">กลุ่มขยายเพดาน Lv.25</option>
+          <option value="QUEUE">อยู่ในคิวอัปเกรด</option>
+          <option value="OWNED">มีในคลังทั้งหมด</option>
+          <option value="UNOWNED">ยังไม่ได้ซื้อ</option>
+        </select>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn" id="btn-add-plan" style="display:none;">+ เพิ่มรายการแผนอัปเกรด</button>
+        <button type="button" class="btn" id="btn-backup">📦 สำรอง / นำเข้า JSON (สำหรับ GitHub)</button>
+        <button type="button" class="btn" id="btn-reset">↺ คืนค่าเริ่มต้นล่าสุด</button>
+      </div>
+    </section>
+
+    <div class="table-card">
+      <div class="table-scroll" id="table-container"></div>
+    </div>
+  </main>
+
+  <!-- Modal แก้ไขข้อมูลเครื่องบิน (Sheet 1 & Sheet 3) -->
+  <div class="modal-backdrop" id="edit-aircraft-modal" role="dialog" aria-modal="true" aria-labelledby="edit-aircraft-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="edit-aircraft-title">แก้ไขข้อมูลเครื่องบิน</h2>
+        <button type="button" class="btn" id="close-aircraft-modal">ปิด</button>
+      </div>
+      <form id="aircraft-form">
+        <input type="hidden" id="ac-id">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="ac-status">สถานะในคลังจริง (แสดงในตาราง 3)</label>
+            <input type="text" id="ac-status" required>
+          </div>
+          <div class="form-field">
+            <label for="ac-parts">ช่องพาร์ท (Body / Arms / Misc)</label>
+            <input type="text" id="ac-parts" required>
+          </div>
+          <div class="form-field">
+            <label for="ac-spw1">SPW 1 (Lv.1)</label>
+            <input type="text" id="ac-spw1">
+          </div>
+          <div class="form-field">
+            <label for="ac-spw2">SPW 2 (LB 1 / LB 2)</label>
+            <input type="text" id="ac-spw2">
+          </div>
+          <div class="form-field">
+            <label for="ac-spw3">SPW 3 (LB 3: Lv.20)</label>
+            <input type="text" id="ac-spw3">
+          </div>
+          <div class="form-field full">
+            <label for="ac-note1">สถานะในคลังของคุณ & จุดเด่นโหมด Online (ตารางที่ 1)</label>
+            <textarea id="ac-note1"></textarea>
+          </div>
+          <div class="form-field full">
+            <label for="ac-note3">Abilities เด่น & คอมโบอาวุธแนะนำ (ตารางที่ 3)</label>
+            <textarea id="ac-note3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancel-aircraft-btn">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกการเปลี่ยนแปลง</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal แก้ไขแผนอัปเกรด (Sheet 2) -->
+  <div class="modal-backdrop" id="edit-plan-modal" role="dialog" aria-modal="true" aria-labelledby="edit-plan-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="edit-plan-title">แก้ไขแถวแผนอัปเกรด (ตารางที่ 2)</h2>
+        <button type="button" class="btn" id="close-plan-modal">ปิด</button>
+      </div>
+      <form id="plan-form">
+        <input type="hidden" id="plan-index">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="plan-cat">หมวดหมู่ / ลำดับคิว</label>
+            <input type="text" id="plan-cat" required>
+          </div>
+          <div class="form-field">
+            <label for="plan-order">เลขลำดับคิว</label>
+            <input type="text" id="plan-order">
+          </div>
+          <div class="form-field full">
+            <label for="plan-aircraft">เครื่องบิน / รายการ</label>
+            <input type="text" id="plan-aircraft" required>
+          </div>
+          <div class="form-field">
+            <label for="plan-role">คลาส & ช่องพาร์ท</label>
+            <input type="text" id="plan-role">
+          </div>
+          <div class="form-field">
+            <label for="plan-tier">กลุ่มราคา (Tier)</label>
+            <input type="text" id="plan-tier">
+          </div>
+          <div class="form-field">
+            <label for="plan-target">เป้าหมายเลเวล</label>
+            <input type="text" id="plan-target">
+          </div>
+          <div class="form-field">
+            <label for="plan-step">ขั้นตอนการอัปเกรด</label>
+            <input type="text" id="plan-step">
+          </div>
+          <div class="form-field">
+            <label for="plan-gold">แปลนทองที่ใช้</label>
+            <input type="number" step="any" id="plan-gold">
+          </div>
+          <div class="form-field">
+            <label for="plan-silver">แปลนเงินที่ใช้</label>
+            <input type="number" step="any" id="plan-silver">
+          </div>
+          <div class="form-field">
+            <label for="plan-zoll">ค่าปลดเพดาน (Zoll)</label>
+            <input type="number" step="any" id="plan-zoll">
+          </div>
+          <div class="form-field">
+            <label for="plan-totalzoll">รวม Zoll (รวมค่าแปลนเงิน)</label>
+            <input type="number" step="any" id="plan-totalzoll">
+          </div>
+          <div class="form-field full">
+            <label for="plan-note">หมายเหตุ & เซ็ตแนะนำ (เช่น Su-47 เซ็ต HPAA+SAAM และ HPAA+UGB)</label>
+            <textarea id="plan-note"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="cancel-plan-btn">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกแผนอัปเกรด</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal สำรองข้อมูล JSON สำหรับ GitHub -->
+  <div class="modal-backdrop" id="backup-modal" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="backup-title">สำรอง / นำเข้าข้อมูล JSON (สำหรับเก็บใน GitHub)</h2>
+        <button type="button" class="btn" id="close-backup-modal">ปิด</button>
+      </div>
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="backup-json">ข้อมูลทั้งหมดของคุณในรูปแบบ JSON (คัดลอกไปวางเก็บในไฟล์บน GitHub หรือวาง JSON ที่สำรองไว้แล้วกด "นำเข้าข้อมูล")</label>
+          <textarea id="backup-json" style="min-height: 240px; font-family: ui-monospace, monospace; font-size: 12px;"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="btn-copy-json">คัดลอก JSON</button>
+        <button type="button" class="btn btn-primary" id="btn-import-json">นำเข้าข้อมูลจาก JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_AIRCRAFT = [
+      {
+        id: 1, code: "a06e", name: "A-6E Intruder", role: "Attacker",
+        tier1: "กลุ่ม 1 (Tier 1: 0/0/10 ทอง)", tier3: "กลุ่ม 1 (10 ทอง)",
+        goldTo20: 10, xpTo20: 7500, parts: "4 / 2 / 1",
+        spw1: "LAGM", spw2: "LASM", spw3: "UGB",
+        statusShort: "มีในคลัง (Lv.6/15) 🆙 [ขยาย Lv.25!]",
+        note1: "มีในคลัง (Lv.6/15) 🆙 [แพตช์ 1.02 ขยายเพดาน Lv.25!] | บัฟโจมตีพื้นดิน (49->66) + เพิ่มช่องพาร์ท/สกิลที่ 4 + ปลดสกิล UGB (Rapid-Fire Spec.)!",
+        multAir: 50, multGnd: 114.6, multShip: 100.8,
+        mslAir: 20, mslGnd: 45.8, mslShip: 40.3,
+        spw1Full: "LAGM (เฉพาะพื้น/เรือ)", spw1Dmg: "พื้น 91.7 / เรือ 80.7 (+ บัฟยิงพื้นแพตช์ 1.02!)",
+        spw2Full: "LASM (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 103.1 / เรือ 121.0 (รวม LASM Range Lv.5)",
+        spw3Full: "UGB (ปลด Lv.20)", spw3Dmg: "พื้น 126.0 / เรือ 110.9 (รวม UGB Power Lv.20)",
+        note3: "[แพตช์ 1.02 บัฟยิงพื้น (49->66) + ขยายเพดาน Lv.25!] ได้ช่องพาร์ทเพิ่ม +1 & สกิลช่องที่ 4 + ปลดสกิลใหม่ UGB (Rapid-Fire Spec.)!"
+      },
+      {
+        id: 2, code: "a10c", name: "A-10C Thunderbolt II", role: "Attacker",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "4 / 2 / 1",
+        spw1: "4AGM", spw2: "UGB", spw3: "RKT",
+        statusShort: "มีในคลัง (Lv.5/10)",
+        note1: "มีในคลัง (Lv.5/10) | ปืนกลหนัก 30mm แรง 2 เท่า + มี MSL Upgrade (Lv.8) แต่บินช้า Subsonic ชะลอไว้ก่อนได้",
+        multAir: 50, multGnd: 114.6, multShip: 100.8,
+        mslAir: 22, mslGnd: 50.4, mslShip: 44.4,
+        spw1Full: "4AGM (เฉพาะพื้น/เรือ)", spw1Dmg: "พื้น 51.6 / เรือ 45.4 ต่อลูก (x4)",
+        spw2Full: "UGB (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 114.6 / เรือ 100.8",
+        spw3Full: "RKT (ปลด Lv.20)", spw3Dmg: "พื้น 366.7 / เรือ 322.7 (รวม 16 นัด)",
+        note3: "ปืนกลหลัก 30mm แรง 2 เท่า + มี MSL Upgrade (Lv.8) พกคู่ 4AGM + UGB ที่ Lv.15 (Anti-Surface ติดล็อกรอแพตช์หน้า)"
+      },
+      {
+        id: 3, code: "adfx02_L001", name: "ADFX-02 -PIX-", role: "Multirole",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "3 / 3 / 1",
+        spw1: "MPBM", spw2: "TLS", spw3: "ECM",
+        statusShort: "ตัน Lv.20/20 แล้ว ✅ (ดรอป XP 100% ลำที่ 2)",
+        note1: "ตัน Lv.20/20 ในคลังแล้ว ✅ (ดรอป XP 100% ลำที่ 2) | มี Anti-Air ×1.3 (Lv.5) + MSL Upgrade (Lv.14) ดัน MSL ยิงฟ้า 57.2 dmg! พกคู่ MPBM + TLS!",
+        multAir: 130, multGnd: 100, multShip: 100,
+        mslAir: 57.2, mslGnd: 44, mslShip: 44,
+        spw1Full: "MPBM (ยิงได้ทุกเป้า)", spw1Dmg: "ฟ้า 156.0 / พื้น 120.0 / เรือ 120.0 (ระเบิดวงกว้าง)",
+        spw2Full: "TLS (เลเซอร์ทุกเป้า)", spw2Dmg: "ยิงอากาศแรง 130% / พื้น-เรือ 100% (45 ฮิต)",
+        spw3Full: "ECM (ปลด Lv.20)", spw3Dmg: "เกราะรบกวนมิสไซล์ (ซัพพอร์ตทีม)",
+        note3: "ตัน 20/20 แล้ว (ดรอป XP 100%)! มี Anti-Air ×1.3 (Lv.5) + MSL Upgrade ×1.1 (Lv.14) ดัน MSL ยิงฟ้า 57.2 dmg วันช็อต! พกคู่ MPBM + TLS!"
+      },
+      {
+        id: 4, code: "e06b", name: "EA-6B Prowler", role: "EW",
+        tier1: "กลุ่ม 1 (Tier 1: 0/0/10 ทอง)", tier3: "กลุ่ม 1 (10 ทอง)",
+        goldTo20: 10, xpTo20: 7500, parts: "3 / 2 / 2",
+        spw1: "ECM", spw2: "LAGM", spw3: "ESM",
+        statusShort: "มีในคลัง (Lv.10/15) 🆙 [ขยาย Lv.25!]",
+        note1: "มีในคลัง (Lv.10/15) 🆙 [แพตช์ 1.02 ขยายเพดาน Lv.25!] | สายซัพพอร์ต EW ราคาประหยัด ขยาย Lv.25 ได้ช่องพาร์ท/สกิลที่ 4 + ปลด Anti-Air Damage Reduction!",
+        multAir: 100, multGnd: 100, multShip: 100,
+        mslAir: 44, mslGnd: 44, mslShip: 44,
+        spw1Full: "ECM (เกราะกันมิสไซล์)", spw1Dmg: "ซัพพอร์ตป้องกันมิสไซล์ให้ทีม",
+        spw2Full: "LAGM (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 80.0 / เรือ 80.0 (รัศมีกว้าง)",
+        spw3Full: "ESM (ปลด Lv.20)", spw3Dmg: "บัฟการล็อกเป้าให้ทีมในวงเรดาร์",
+        note3: "[แพตช์ 1.02 ขยายเพดาน Lv.25!] ได้ช่องพาร์ทเพิ่ม +1 & สกิลช่องที่ 4 + ปลดสกิลใหม่ Anti-Air Damage Reduction (Electronic)!"
+      },
+      {
+        id: 5, code: "e18g", name: "EA-18G Growler", role: "EW",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "3 / 2 / 2",
+        spw1: "ESM", spw2: "2AAM", spw3: "ECM",
+        statusShort: "ยังไม่ได้ซื้อ",
+        note1: "ยังไม่ได้ซื้อ | สายซัพพอร์ตเต็มตัว มี MSL Upgrade (Lv.14) พกคู่ ESM + ECM ตอน Lv.20!",
+        multAir: 100, multGnd: 100, multShip: 100,
+        mslAir: 44, mslGnd: 44, mslShip: 44,
+        spw1Full: "ESM (บัฟล็อกเป้าทีม)", spw1Dmg: "บัฟความเร็ว/การเลี้ยวมิสไซล์ให้ทีม",
+        spw2Full: "2AAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 50.0 ต่อลูก (ล็อก 2 เป้า)",
+        spw3Full: "ECM (ปลด Lv.20)", spw3Dmg: "เกราะป้องกันมิสไซล์ให้ทีมในวงเรดาร์",
+        note3: "สายซัพพอร์ตแท้ๆ มี MSL Upgrade (Lv.14) ที่ Lv.15 พกคู่ ESM + 2AAM และที่ Lv.20 พกคู่ ESM + ECM!"
+      },
+      {
+        id: 6, code: "ea36", name: "EA-36 Barricader", role: "EW",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "3 / 2 / 2",
+        spw1: "IEWS", spw2: "4AAM", spw3: "XSDB",
+        statusShort: "คิวที่ 4 📡 (Lv.12/15)",
+        note1: "คิวที่ 4 📡 (Lv.12/15) | ปลดเพดาน 15 แล้ว! มี MSL Upgrade (Lv.8) พกคู่ IEWS + 4AAM ใช้ 30 ทองปลดขึ้น 20 ได้ XSDB!",
+        multAir: 100, multGnd: 100, multShip: 100,
+        mslAir: 44, mslGnd: 44, mslShip: 44,
+        spw1Full: "IEWS (บัฟทีม+กวนศัตรู)", spw1Dmg: "รวม ESM + ECM ไว้ในอาวุธชิ้นเดียว!",
+        spw2Full: "4AAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 50.0 ต่อลูก (ล็อก 4 เป้า)",
+        spw3Full: "XSDB (ปลด Lv.20)", spw3Dmg: "พื้น 75.0 / เรือ 75.0 ต่อลูก (ล็อก 4 เป้า = 300)",
+        note3: "คิวที่ 4 (Lv.12/15)! มี MSL Upgrade (Lv.8) + พกคู่ IEWS + 4AAM พอขึ้น Lv.20 (30 ทอง) ได้ XSDB ตันครบทั้ง 4 คลาส!"
+      },
+      {
+        id: 7, code: "f02a", name: "F-2A Viper Zero", role: "Attacker",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "4 / 2 / 1",
+        spw1: "LASM", spw2: "UGB", spw3: "HVAA",
+        statusShort: "คิวที่ 2 ⚓ (ตัน Lv.15/15)",
+        note1: "คิวที่ 2 ⚓ (ตัน Lv.15/15 รอแล้ว) | ใช้ 20 ทองขึ้น 20! ได้ UGB Power ×1.1 & รัศมี +20% (Lv.17) + เพิ่มลูก LASM/UGB สูงสุด + ดรอป XP 100%!",
+        multAir: 50, multGnd: 137.5, multShip: 121,
+        mslAir: 22, mslGnd: 60.5, mslShip: 53.24,
+        spw1Full: "LASM (เฉพาะพื้น/เรือ)", spw1Dmg: "พื้น 123.75 / เรือ 158.4 (ถล่มเรือรบ!)",
+        spw2Full: "UGB (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 151.25 / เรือ 133.1 (รวม UGB Power Lv.17)",
+        spw3Full: "HVAA (ปลด Lv.20)", spw3Dmg: "ฟ้า 45.0 (โดนหัก Attacker 50%)",
+        note3: "คิวที่ 2 (ใช้ 20 ทองขึ้น 20)! ได้ UGB Power ×1.1 & รัศมี +20% (Lv.17) + ช่องสกิลที่ 3 + เพิ่มลูก LASM/UGB สูงสุด + การันตีดรอป XP 100%!"
+      },
+      {
+        id: 8, code: "f04e", name: "F-4E Phantom II", role: "Multirole",
+        tier1: "กลุ่ม 1 (Tier 1: 0/0/10 ทอง)", tier3: "กลุ่ม 1 (10 ทอง)",
+        goldTo20: 10, xpTo20: 7500, parts: "3 / 3 / 1 (🆙 3/4/1 ที่ Lv.25)",
+        spw1: "HVAA", spw2: "UGB", spw3: "MGP",
+        statusShort: "คิวที่ 1 🔫🆙 (Lv.20/20 รอปลด Lv.25!)",
+        note1: "คิวที่ 1 🔫💣 (Lv.20/20 รอปลด Lv.25!) 🆙 | ใช้ 20 ทองปลดขึ้น Lv.25 เพื่อรับ ARMS ช่องที่ 4 + สกิลช่องที่ 4 (Medium-Speed Turning) + คืนสถานะดรอป XP 100%!",
+        multAir: 100, multGnd: 100, multShip: 100,
+        mslAir: 44, mslGnd: 44, mslShip: 44,
+        spw1Full: "HVAA (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 90.0 (พุ่งไวมาก)",
+        spw2Full: "UGB (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 104.5 / เรือ 104.5 (รวม UGB Power ×1.1 Lv.5!)",
+        spw3Full: "MGP (ปลด Lv.20)", spw3Dmg: "ปืนกลหนักคู่ (รวม MGP Firepower ×1.1 ที่ Lv.17!)",
+        note3: "คิวที่ 1 (ใช้ 20 ทองปลดขึ้น Lv.25)! ได้ ARMS ช่องที่ 4 + สกิลช่องที่ 4 (Medium-Speed Turning เลี้ยวพริ้วขึ้น) และคืนสถานะการันตีดรอป XP 100%!"
+      },
+      {
+        id: 9, code: "f14a", name: "F-14A Tomcat", role: "Fighter",
+        tier1: "กลุ่ม 1 (Tier 1: 0/0/10 ทอง)", tier3: "กลุ่ม 1 (10 ทอง)",
+        goldTo20: 10, xpTo20: 7500, parts: "2 / 4 / 1",
+        spw1: "HVAA", spw2: "SAAM", spw3: "UGB",
+        statusShort: "มีในคลัง (ตัน Lv.15/15) 🆙 [ขยาย Lv.25!]",
+        note1: "มีในคลัง (ตัน Lv.15/15) 🆙 [แพตช์ 1.02 ขยายเพดาน Lv.25!] | มี Anti-Air ×1.2 + MSL Upgrade (66 dmg) ขยาย Lv.25 ได้ช่องพาร์ท/สกิลที่ 4 + ปลด SAAM (Aim Range Spec.)!",
+        multAir: 150, multGnd: 87.5, multShip: 50,
+        mslAir: 66, mslGnd: 38.5, mslShip: 22,
+        spw1Full: "HVAA (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 135.0 (วันช็อตเครื่องบิน!)",
+        spw2Full: "SAAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 120.0 (เลี้ยวตามวงเรดาร์แม่นมาก)",
+        spw3Full: "UGB (ปลด Lv.20)", spw3Dmg: "พื้น 83.12 / เรือ 47.5",
+        note3: "[แพตช์ 1.02 ขยายเพดาน Lv.25!] มี Anti-Air ×1.2 + MSL Upgrade (66 dmg) ขยาย Lv.25 ได้ช่องพาร์ทเพิ่ม +1 & สกิลช่องที่ 4 + ปลด SAAM (Aim Range Spec.)!"
+      },
+      {
+        id: 10, code: "f14d", name: "F-14D Super Tomcat", role: "Fighter",
+        tier1: "กลุ่ม 1 (Tier 1: 0/0/10 ทอง)", tier3: "กลุ่ม 1 (10 ทอง)",
+        goldTo20: 10, xpTo20: 7500, parts: "2 / 4 / 1",
+        spw1: "LAAM (34/18)", spw2: "SAAM (34/18)", spw3: "GPB (22/14)",
+        statusShort: "คิวที่ 5 ✈️ (ตัน Lv.15/15) 🆙 [ขยาย Lv.25!]",
+        note1: "คิวที่ 5 ✈️ (ตัน Lv.15/15) 🆙 [แพตช์ 1.02 ขยายเพดาน Lv.25!] | ตัวคั่นจังหวะ 10 ทองขึ้น 20 (และไปต่อ Lv.25 ได้ช่องพาร์ท/สกิลที่ 4 + Chaff & Flare Increase)!",
+        multAir: 150, multGnd: 87.5, multShip: 50,
+        mslAir: 66, mslGnd: 38.5, mslShip: 22,
+        spw1Full: "LAAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 105.0 (ยิงไกล 10 กม. + LAAM Range Lv.5)",
+        spw2Full: "SAAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 120.0 (34/18 นัด)",
+        spw3Full: "GPB (ปลด Lv.20)", spw3Dmg: "พื้น 113.75 / เรือ 65.0 (22/14 ลูก)",
+        note3: "คิวที่ 5 (ตัวคั่นจังหวะ 10 ทอง)! [แพตช์ 1.02 ขยายเพดาน Lv.25!] ได้ช่องพาร์ทเพิ่ม +1 & สกิลช่องที่ 4 + ปลด Chaff & Flare Increase!"
+      },
+      {
+        id: 11, code: "f15c", name: "F-15C Eagle", role: "Fighter",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "2 / 4 / 1",
+        spw1: "4AAM (28/16)", spw2: "HCAA (30/16)", spw3: "SASM (20/10)",
+        statusShort: "มีในคลังแล้ว (Lv.1/10)",
+        note1: "มีในคลังแล้ว (Lv.1/10) | [แพตช์ 1.02 เพิ่มกระสุน 4AAM/SASM] มี Anti-Air ×1.2 (Lv.14) + MSL Upgrade (Lv.8) + SASM Explosion Radius (Lv.17)!",
+        multAir: 150, multGnd: 87.5, multShip: 50,
+        mslAir: 66, mslGnd: 38.5, mslShip: 22,
+        spw1Full: "4AAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 75.0 ต่อลูก (ล็อก 4 เป้า)",
+        spw2Full: "HCAA (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 90.0 (รีโหลดไวมาก)",
+        spw3Full: "SASM (ปลด Lv.20)", spw3Dmg: "ฟ้า 75.0 ชนตรง / 45.0 ระเบิดเฉียด (+ SASM Radius Lv.17)",
+        note3: "[แพตช์ 1.02 เพิ่มกระสุน 4AAM/SASM] มี Anti-Air ×1.2 (Lv.14) + MSL Upgrade (Lv.8) + SASM Explosion Radius (Lv.17)! (MSL ยิงฟ้า 66 dmg)"
+      },
+      {
+        id: 12, code: "f15e", name: "F-15E Strike Eagle", role: "Attacker",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "4 / 2 / 1",
+        spw1: "XSDB", spw2: "SFFS", spw3: "HCAA",
+        statusShort: "คิวที่ 3 💣 (ตัน Lv.15/15)",
+        note1: "คิวที่ 3 💣 (ตัน Lv.15/15 รอแล้ว) | ใช้ 30 ทองดันตัวพ่อสายปูพรม (XSDB + SFFS 945 dmg!) ตัน 20/20 เอาลูกระเบิดสูงสุด + ช่องพาร์ท 4/2/1 + ดรอป XP 100%!",
+        multAir: 50, multGnd: 137.5, multShip: 121,
+        mslAir: 22, mslGnd: 60.5, mslShip: 53.24,
+        spw1Full: "XSDB (เฉพาะพื้น/เรือ)", spw1Dmg: "พื้น 103.12 / เรือ 90.75 ต่อลูก (x4 = 412.5!)",
+        spw2Full: "SFFS (ระเบิดลูกปราย)", spw2Dmg: "พื้น 945.0 / เรือ 831.6 (รวม 18 ลูกปราย!)",
+        spw3Full: "HCAA (ปลด Lv.20)", spw3Dmg: "ฟ้า 30.0 (โดนหัก Attacker 50%)",
+        note3: "คิวที่ 3 (ใช้ 30 ทองขึ้น 20)! ดันตัวพ่อสายปูพรม (XSDB + SFFS 945 dmg!) ตัน 20/20 เอาลูกระเบิดสูงสุด + ช่องพาร์ท 4/2/1 + การันตีดรอป XP 100%!"
+      },
+      {
+        id: 13, code: "f15j", name: "F-15J Eagle", role: "Fighter",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "2 / 4 / 1",
+        spw1: "HPAA", spw2: "HCAA", spw3: "UGB",
+        statusShort: "มีในคลังแล้ว (Lv.8/10) 🔥🎯",
+        note1: "มีในคลังแล้ว (Lv.8/10) 🔥🎯 | ปลดครบทั้ง HPAA Guidance (Lv.5) & Anti-Air ×1.2 (Lv.8) ฟรี 0 ทอง! เอาไปลุย Scramble Lv.4 ยิง MSL นำหลอก Flare แล้วยัด HPAA 2 นัดบอส F-15E ร่วงเลย!",
+        multAir: 150, multGnd: 87.5, multShip: 50,
+        mslAir: 60, mslGnd: 35, mslShip: 20,
+        spw1Full: "HPAA (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 150.0 (เมื่อใส่ HPAA Guidance Lv.5) หรือ 180.0 (เมื่อใส่ Anti-Air Lv.8)",
+        spw2Full: "HCAA (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 90.0 (เมื่อใส่ Anti-Air Lv.8)",
+        spw3Full: "UGB (ปลด Lv.20)", spw3Dmg: "พื้น 83.12 / เรือ 47.5",
+        note3: "สุดยอดเครื่องฝึกยิง HPAA ฟรี 0 ทอง! (Pitch 284.9 อันดับ 1 ที่ 1,400 km/h) ลุย Scramble Lv.4 ยิง MSL นำหลอก Flare แล้วยัด HPAA 2 นัดบอส F-15E ร่วงเลย!"
+      },
+      {
+        id: 14, code: "f16c", name: "F-16C Fighting Falcon", role: "Fighter",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "2 / 4 / 1",
+        spw1: "2AAM", spw2: "QAAM", spw3: "LAGM",
+        statusShort: "มีในคลังแล้ว (ตัน Lv.10/10)",
+        note1: "มีในคลังแล้ว (ตัน Lv.10/10) | Pitch 278.3 (อันดับ 2 ของเกม) ได้ทั้ง QAAM 20 นัด + สกิล Anti-Air ×1.2 (Lv.8) ยิงฟ้า 150% ครบตั้งแต่ Lv.10 แบบ 0 ทอง!",
+        multAir: 150, multGnd: 87.5, multShip: 50,
+        mslAir: 60, mslGnd: 35, mslShip: 20,
+        spw1Full: "2AAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 75.0 ต่อลูก (ล็อก 2 เป้า)",
+        spw2Full: "QAAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 90.0 (ได้ทั้ง QAAM 20 นัด + สกิล Anti-Air ×1.2 ตั้งแต่ Lv.10!)",
+        spw3Full: "LAGM (ปลด Lv.20)", spw3Dmg: "พื้น 70.0 / เรือ 40.0",
+        note3: "Pitch 278.3 (อันดับ 2 ของเกม) ที่ Lv.10/10 (0 ทอง) มีครบทั้ง QAAM 20 นัด + สกิล Anti-Air ×1.2 (Lv.8) ยิงฟ้า 150%! (ขับเล่นที่ Lv.10 คุ้มสุด)"
+      },
+      {
+        id: 15, code: "f18c", name: "F/A-18C Hornet", role: "Multirole",
+        tier1: "กลุ่ม 1 (Tier 1: 0/0/10 ทอง)", tier3: "กลุ่ม 1 (10 ทอง)",
+        goldTo20: 10, xpTo20: 7500, parts: "3 / 4 / 1 (ปลด Lv.25 แล้ว!)",
+        spw1: "4AAM (36)", spw2: "UGB (36)", spw3: "LASM (22)",
+        statusShort: "ปลด 25 แล้ว (Lv.22/25) 🐝🆙 [ลำแรกที่ขึ้น Lv.25!]",
+        note1: "ปลดเพดาน 25 แล้ว (Lv.22/25) 🐝🆙 [ลำแรกที่ขึ้นเพดาน Lv.25!] | ได้ช่องพาร์ท 3/4/1 (ARMS 4 ช่อง!) + กระสุน GUN 2045 / MSL 152 / LASM 22 / UGB 36! อีก 3 เลเวลตัน 25/25 ดรอป XP 100%!",
+        multAir: 130, multGnd: 100, multShip: 100,
+        mslAir: 57.2, mslGnd: 44, mslShip: 44,
+        spw1Full: "4AAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 65.0 ต่อลูก (+ 4AAM Dogfight Lv.5!)",
+        spw2Full: "UGB (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 95.0 / เรือ 95.0 (กระสุนพื้นฐาน 36 ลูก!)",
+        spw3Full: "LASM (ปลด Lv.20)", spw3Dmg: "พื้น 90.0 / เรือ 120.0 (พื้นฐาน 22 นัด + LASM Range Lv.23!)",
+        note3: "ปลดเพดาน 25 ลำแรกของคลัง (Lv.22/25: ช่องพาร์ท 3/4/1 ได้ ARMS 4 ช่องแล้ว)! เหลืออีก 3 เลเวลจะตัน 25/25 เปิดช่องสกิลที่ 4 และดรอป XP 100%!"
+      },
+      {
+        id: 16, code: "f18e", name: "F/A-18E Super Hornet", role: "Multirole",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "3 / 3 / 1",
+        spw1: "6AAM (30/18)", spw2: "SOD (26)", spw3: "QAAM (28)",
+        statusShort: "ตัน Lv.20/20 แล้ว ✅ (ดรอป XP 100% ลำที่ 4!) 🔥",
+        note1: "ตัน Lv.20/20 ในคลังแล้ว ✅ (ดรอป XP 100% ลำที่ 4!) 🔥 | ปลดได้จริงครบ: Anti-Air ×1.3 (Lv.14) + Air Boost ×1.15 (Lv.20) + MSL Upgrade (Lv.8) + SOD Radius (Lv.17)!",
+        multAir: 149.5, multGnd: 100, multShip: 100,
+        mslAir: 65.78, mslGnd: 44, mslShip: 44,
+        spw1Full: "6AAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 74.75 ต่อลูก (ล็อก 6 เป้า)",
+        spw2Full: "SOD (ระเบิดร่อนลูกปราย)", spw2Dmg: "พื้น 544.0 / เรือ 544.0 (รวม 17 ลูกปราย Lv.17!)",
+        spw3Full: "QAAM (ปลด Lv.20)", spw3Dmg: "ฟ้า 104.65 (เลี้ยวตามเป้าหมายโหดมาก)",
+        note3: "ตัน 20/20 แล้ว (ดรอป XP 100%)! ปลดได้จริงทุกสกิล: Anti-Air ×1.3 (Lv.14) + Air Boost ×1.15 (Lv.20) + MSL Upgrade (Lv.8) + SOD Radius (Lv.17)!"
+      },
+      {
+        id: 17, code: "f18f", name: "F/A-18F Super Hornet", role: "Multirole",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "3 / 3 / 1",
+        spw1: "LASM (14/8)", spw2: "4AAM (28/20)", spw3: "GPB (18/12)",
+        statusShort: "มีในคลังแล้ว (Lv.1/10)",
+        note1: "มีในคลังแล้ว (Lv.1/10) | มี LASM Range (Lv.5) + MSL Upgrade (Lv.8) + Air-to-Ground Boost ×1.15 (Lv.20)! (ส่วน Anti-Surface ×1.3 ติดล็อกรอแพตช์หน้า)",
+        multAir: 100, multGnd: 115, multShip: 115,
+        mslAir: 44, mslGnd: 50.6, mslShip: 50.6,
+        spw1Full: "LASM (เฉพาะพื้น/เรือ)", spw1Dmg: "พื้น 103.5 / เรือ 138.0 (พร้อม LASM Range Lv.5!)",
+        spw2Full: "4AAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 50.0 ต่อลูก (ล็อก 4 เป้า)",
+        spw3Full: "GPB (ปลด Lv.20)", spw3Dmg: "พื้น 149.5 / เรือ 149.5 (ที่ Lv.20)",
+        note3: "มี LASM Long-Range (Lv.5) + MSL Upgrade (Lv.8) + Air-to-Ground Boost ×1.15 (Lv.20)! (ส่วน Anti-Surface ×1.3 ติดล็อกรอแพตช์หน้า)"
+      },
+      {
+        id: 18, code: "f22a", name: "F-22A Raptor", role: "Fighter",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "2 / 4 / 1",
+        spw1: "QAAM", spw2: "4AAM", spw3: "XSDB",
+        statusShort: "ยังไม่ได้ซื้อ",
+        note1: "ยังไม่ได้ซื้อ | ปลดได้จริงครบ: Fighter ×1.25 * Anti-Air ×1.2 (Lv.5) * Air Boost ×1.15 (Lv.20) = 172.5% + MSL Upgrade (Lv.14) = 75.9 dmg!",
+        multAir: 172.5, multGnd: 87.5, multShip: 50,
+        mslAir: 75.9, mslGnd: 38.5, mslShip: 22,
+        spw1Full: "QAAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 120.75 (แรงและเลี้ยวโหดสุด!)",
+        spw2Full: "4AAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 86.25 ต่อลูก (ล็อก 4 เป้า)",
+        spw3Full: "XSDB (ปลด Lv.20)", spw3Dmg: "พื้น 65.62 / เรือ 37.5 ต่อลูก (x4)",
+        note3: "ราชาครองน่านฟ้า! ปลดได้จริงครบ: Fighter ×1.25 * Anti-Air ×1.2 (Lv.5) * Air Boost ×1.15 (Lv.20) = 172.5% + MSL Upgrade (Lv.14) = 75.9 dmg!"
+      },
+      {
+        id: 19, code: "f35c", name: "F-35C Lightning II", role: "Multirole",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "3 / 3 / 1",
+        spw1: "LACM", spw2: "HCAA", spw3: "8AGM",
+        statusShort: "ยังไม่ได้ซื้อ ⚡ (ซ้อนฟ้า 169% ที่ Lv.14!)",
+        note1: "ยังไม่ได้ซื้อ ⚡ | ความลับ: มี Anti-Air ×1.3 เบิ้ล 2 ช่อง (Lv.8 & Lv.14) ซ้อนกันได้ 169% ตั้งแต่ Lv.14! (MSL ยิงฟ้า 67.6-81.12 dmg วันช็อต Su-57 / HCAA 101.4 dmg)!",
+        multAir: 169, multGnd: 100, multShip: 100,
+        mslAir: 67.6, mslGnd: 40, mslShip: 40,
+        spw1Full: "LACM (เฉพาะพื้น/เรือ)", spw1Dmg: "พื้น 100.0 / เรือ 100.0 (+ LACM Range Lv.5 ยิงไกลขึ้น 10%!)",
+        spw2Full: "HCAA (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 101.4 (ซ้อน Anti-Air ×1.3 สองช่อง = 169% ตั้งแต่ Lv.14!)",
+        spw3Full: "8AGM (ปลด Lv.20)", spw3Dmg: "พื้น 45.0 / เรือ 45.0 ต่อลูก (ล็อก 8 เป้า!)",
+        note3: "ความลับ: มี Anti-Air ×1.3 เบิ้ล 2 ช่อง (Lv.8 & Lv.14) ซ้อนได้ 169% ตั้งแต่ Lv.14! (ใส่พาร์ทดาเมจ MSL +20% ดัน MSL เป็น 81.12 dmg วันช็อต Su-57!) + Lv.20 ได้ Endurance เพิ่มกระสุน!"
+      },
+      {
+        id: 20, code: "fa36", name: "FA-36 Game", role: "Fighter",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "2 / 4 / 1",
+        spw1: "SASM (32)", spw2: "HPAA (44)", spw3: "SOD (38)",
+        statusShort: "ตัน Lv.20/20 แล้ว ✅ (ดรอป XP 100% ลำที่ 7!) 🔥🎯",
+        note1: "ตัน Lv.20/20 ในคลังแล้ว ✅ (ดรอป XP 100% ลำที่ 7!) 🔥 | (GUN 1867 / MSL 160 / FLR 4 / SASM 32 นัด) ช่องพาร์ท 2/4/1 ซ้อนรัศมีระเบิด SASM 3 ชั้น (+20% Ability + 30% ★ + 50% ★★) โหดสุดในเกม!",
+        multAir: 150, multGnd: 87.5, multShip: 50,
+        mslAir: 66, mslGnd: 38.5, mslShip: 22,
+        spw1Full: "SASM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 75.0 ชนตรง / 45.0 ระเบิดเฉียด (พกเดี่ยว 32 นัด + ซ้อนรัศมี 3 ชั้น!)",
+        spw2Full: "HPAA (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 180.0 (หมัดหนักวันช็อตบอส!)",
+        spw3Full: "SOD (ปลด Lv.20)", spw3Dmg: "พื้น ~689 / เรือ ~472 (รวม 15 ลูกปราย จม Aegis ในลูกเดียว!)",
+        note3: "ตัน 20/20 แล้ว (ดรอป XP 100%: GUN 1867 / MSL 160 / FLR 4 / SASM 32)! ช่องพาร์ทจริง 2/4/1 ซ้อนรัศมี SASM 3 ชั้น (+20% Ability + 30% ★ + 50% ★★)!"
+      },
+      {
+        id: 21, code: "j39e", name: "Gripen E", role: "Multirole",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "3 / 3 / 1",
+        spw1: "SASM (24)", spw2: "6AGM", spw3: "LAAM (18)",
+        statusShort: "ตัน Lv.20/20 แล้ว ✅ (ดรอป XP 100% ลำที่ 6!) 🇸🇪",
+        note1: "ตัน Lv.20/20 ในคลังแล้ว ✅ (ดรอป XP 100% ลำที่ 6!) 🇸🇪 | คู่หูสลับขั้วกับ F/A-18C! กวาด MVP 31,987 แต้มในด่าน Shilage Castle (Difficulty Lv.2) สบายๆ!",
+        multAir: 100, multGnd: 130, multShip: 130,
+        mslAir: 40, mslGnd: 52, mslShip: 52,
+        spw1Full: "SASM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 50.0 ชนตรง / 30.0 ระเบิดเฉียด (+ พาร์ทขยายวง 50% & Homing)",
+        spw2Full: "6AGM (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 58.5 / เรือ 58.5 ต่อลูก (ล็อก 6 เป้า = 351!)",
+        spw3Full: "LAAM (ปลด Lv.20)", spw3Dmg: "ฟ้า 70.0 (พุ่งไว 8,000 km/h 18 นัด)",
+        note3: "ตัน 20/20 แล้ว (ดรอป XP 100%)! กวาด MVP 31,987 แต้มในด่าน Shilage Castle (Difficulty Lv.2): เหมากวาดเครื่องบินบนฟ้าด้วย LAAM+SASM และช่วยยิงพื้นด้วย MSL (52 dmg)!"
+      },
+      {
+        id: 22, code: "mr2k", name: "Mirage 2000-5", role: "Multirole",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "3 / 3 / 1",
+        spw1: "UGB (26)", spw2: "4AAM (24)", spw3: "LASM (12/6)",
+        statusShort: "มีในคลัง (Lv.5/10)",
+        note1: "มีในคลัง (Lv.5/10) | สกิลคล้าย F/A-18C แต่ F/A-18C ใช้ทองน้อยกว่าและปลดเพดาน Lv.25 (ARMS 4 ช่อง) เรียบร้อยแล้ว!",
+        multAir: 130, multGnd: 100, multShip: 100,
+        mslAir: 57.2, mslGnd: 44, mslShip: 44,
+        spw1Full: "UGB (เฉพาะพื้น/เรือ)", spw1Dmg: "พื้น 104.5 / เรือ 104.5 (รวม UGB Power ×1.1 Lv.5!)",
+        spw2Full: "4AAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 65.0 ต่อลูก (วันช็อต 4 ลำ!)",
+        spw3Full: "LASM (ปลด Lv.20)", spw3Dmg: "พื้น 90.0 / เรือ 120.0 (+ LASM Long-Range Lv.17!)",
+        note3: "สกิลคล้าย F/A-18C แต่ F/A-18C ใช้ทองน้อยกว่าและปลดเพดาน Lv.25 (ARMS 4 ช่อง) เรียบร้อยแล้ว!"
+      },
+      {
+        id: 23, code: "m21b", name: "MiG-21bis Fishbed", role: "Fighter",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "2 / 4 / 1",
+        spw1: "SASM (14/8)", spw2: "RKT", spw3: "MGP",
+        statusShort: "มีในคลัง (Lv.1/10) 🆙 [ขยาย Lv.25!]",
+        note1: "มีในคลัง (Lv.1/10) 🆙 [แพตช์ 1.02 ขยายเพดาน Lv.25!] | มี MGP Firepower (Lv.5) + MSL Upgrade (Lv.8) + Anti-Air ×1.2 (Lv.20) ขยาย Lv.25 ได้พาร์ท/สกิลที่ 4 + QAAM Rapid-Fire!",
+        multAir: 150, multGnd: 87.5, multShip: 50,
+        mslAir: 66, mslGnd: 38.5, mslShip: 22,
+        spw1Full: "SASM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 75.0 ชนตรง / 45.0 ระเบิดเฉียด",
+        spw2Full: "RKT (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 280.0 / เรือ 160.0 (รวม 16 นัด)",
+        spw3Full: "MGP (ปลด Lv.20)", spw3Dmg: "ปืนกลหนักคู่ยิงอากาศแรง 150% + MGP Firepower (Lv.5)!",
+        note3: "[แพตช์ 1.02 ขยายเพดาน Lv.25!] ได้ช่องพาร์ทเพิ่ม +1 & สกิลช่องที่ 4 + ปลดสกิลใหม่ QAAM (Rapid-Fire Spec.)! ตอน Lv.20-25 สาด MGP ยิงฟ้าแรงสุด!"
+      },
+      {
+        id: 24, code: "m29a", name: "MiG-29A Fulcrum", role: "Fighter",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "2 / 4 / 1",
+        spw1: "HCAA", spw2: "HPAA", spw3: "LAGM",
+        statusShort: "มีในคลัง (Lv.2/10)",
+        note1: "มีในคลัง (Lv.2/10) | มี MSL Upgrade (Lv.8) + HPAA Guidance (Lv.17) + Air Boost ×1.15 (Lv.20) พกคู่ด็อกไฟต์ HCAA + HPAA ที่ Lv.15! (Anti-Air ×1.2 ติดล็อก)",
+        multAir: 143.75, multGnd: 87.5, multShip: 50,
+        mslAir: 63.25, mslGnd: 38.5, mslShip: 22,
+        spw1Full: "HCAA (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 86.25 ที่ Lv.20 / 75.0 ที่ Lv.15",
+        spw2Full: "HPAA (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 172.5 ที่ Lv.20 / 150.0 ที่ Lv.15 (+ HPAA Guidance Lv.17)",
+        spw3Full: "LAGM (ปลด Lv.20)", spw3Dmg: "พื้น 70.0 / เรือ 40.0",
+        note3: "มี MSL Upgrade (Lv.8) + HPAA Guidance (Lv.17) + Air Boost ×1.15 (Lv.20) พกคู่ด็อกไฟต์ HCAA + HPAA ที่ Lv.15! (ส่วน Anti-Air ×1.2 ติดล็อก)"
+      },
+      {
+        id: 25, code: "m31b", name: "MiG-31B Foxhound", role: "Fighter",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "2 / 4 / 1",
+        spw1: "LAAM (22/12)", spw2: "SAAM", spw3: "QAAM",
+        statusShort: "ตัน Lv.20/20 แล้ว ✅ (ดรอป XP 100% ลำที่ 3)",
+        note1: "ตัน Lv.20/20 ในคลังแล้ว ✅ (ดรอป XP 100% ลำที่ 3) | มี LAAM Range (Lv.5) + Anti-Air ×1.2 (Lv.11) + Top Speed (Lv.8) & Speed Boost (Lv.20) บินเร็วสุดในเกม สอย Su-57 นัดเดียวร่วง!",
+        multAir: 150, multGnd: 87.5, multShip: 50,
+        mslAir: 60, mslGnd: 35, mslShip: 20,
+        spw1Full: "LAAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 105.0 (พุ่งไว 8,000 km/h + LAAM Range Lv.5!)",
+        spw2Full: "SAAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 120.0 (ล็อกวงเรดาร์)",
+        spw3Full: "QAAM (ปลด Lv.20)", spw3Dmg: "ฟ้า 105.0 (เลี้ยวตามระยะประชิด)",
+        note3: "ตัน 20/20 แล้ว (ดรอป XP 100%)! มี LAAM Range (Lv.5) + Anti-Air ×1.2 (Lv.11) + Top Speed (Lv.8) & Speed Boost (Lv.20) บินเร็วสุดในเกม สอย F-15E ด่าน Lv.2 นัดเดียวร่วง!"
+      },
+      {
+        id: 26, code: "rflm", name: "Rafale M", role: "Multirole",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "3 / 3 / 1",
+        spw1: "HCAA (34)", spw2: "LACM (18)", spw3: "LAAM (30/16)",
+        statusShort: "คิวซื้อใหม่ต่อท้าย (คิวที่ 6) 🇫🇷",
+        note1: "คิวซื้อใหม่ต่อท้าย (คิวที่ 6) 🇫🇷 | พกคู่สไนเปอร์ LAAM + LACM พร้อม LACM Radius (Lv.5) + MSL Upgrade (Lv.14) + LAAM Range (Lv.17) + Ground Boost ×1.15 (Lv.20)!",
+        multAir: 100, multGnd: 115, multShip: 115,
+        mslAir: 44, mslGnd: 50.6, mslShip: 50.6,
+        spw1Full: "HCAA (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 60.0 (34 นัด รีโหลดไว)",
+        spw2Full: "LACM (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 115.0 / เรือ 115.0 (+ LACM Radius Lv.5 ยิงไกล 10 กม.!)",
+        spw3Full: "LAAM (ปลด Lv.20)", spw3Dmg: "ฟ้า 70.0 (+ LAAM Long-Range Lv.17 ยิงไกลขึ้น 20%!)",
+        note3: "คิวซื้อใหม่ต่อท้าย (คิวที่ 6)! พกคู่สไนเปอร์ LAAM + LACM พร้อม LACM Radius (Lv.5) + MSL Upgrade (Lv.14) + LAAM Range (Lv.17) + Ground Boost ×1.15 (Lv.20)!"
+      },
+      {
+        id: 27, code: "su25", name: "Su-25SM Frogfoot", role: "Attacker",
+        tier1: "กลุ่ม 1 (Tier 1: 0/0/10 ทอง)", tier3: "กลุ่ม 1 (10 ทอง)",
+        goldTo20: 10, xpTo20: 7500, parts: "4 / 2 / 1",
+        spw1: "4AGM (24)", spw2: "SFFS (22)", spw3: "MGP (3600)",
+        statusShort: "มีในคลัง (ตัน Lv.15/15) 🆙 [ขยาย Lv.25!]",
+        note1: "มีในคลัง (ตัน Lv.15/15 แล้ว!) 🆙 [แพตช์ 1.02 ขยายเพดาน Lv.25!] | ปืนกลหลักแรง 2 เท่า + SFFS ปูพรม ขยาย Lv.25 ได้ช่องพาร์ท/สกิลที่ 4 + ปลดสกิลใหม่ MGP Upgrade!",
+        multAir: 50, multGnd: 114.6, multShip: 100.8,
+        mslAir: 20, mslGnd: 45.8, mslShip: 40.3,
+        spw1Full: "4AGM (เฉพาะพื้น/เรือ)", spw1Dmg: "พื้น 51.6 / เรือ 45.4 ต่อลูก (x4)",
+        spw2Full: "SFFS (ระเบิดลูกปราย)", spw2Dmg: "พื้น 787.5 / เรือ 693.0 (รวม 18 ลูกปราย!)",
+        spw3Full: "MGP (ปลด Lv.20)", spw3Dmg: "ปืนกลหนักคู่ยิงพื้นแรง + MGP Firepower ×1.1 (Lv.17)!",
+        note3: "บินสดเต็ม 15/15 แล้ว! [แพตช์ 1.02 ขยายเพดาน Lv.25!] ปืนกลหลักแรง 2 เท่า + SFFS ปูพรม ขยาย Lv.25 ได้ช่องพาร์ทเพิ่ม +1 & สกิลช่องที่ 4 + ปลด MGP Upgrade!"
+      },
+      {
+        id: 28, code: "su33", name: "Su-33 Flanker-D", role: "Multirole",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "3 / 3 / 1",
+        spw1: "QAAM (20)", spw2: "RKT (26)", spw3: "HVAA",
+        statusShort: "ปลดเพดาน 15 แล้ว (Lv.10/15) ⭐",
+        note1: "ปลดเพดาน 15 แล้ว (Lv.10/15) ⭐ | พกอาวุธคู่ QAAM + RKT ได้แล้ว (พักการดันขึ้น Lv.20 ไว้ก่อนเพราะลองแล้ว RKT เล็งใช้งานจริงยากกว่าที่คิด)",
+        multAir: 130, multGnd: 130, multShip: 130,
+        mslAir: 57.2, mslGnd: 57.2, mslShip: 57.2,
+        spw1Full: "QAAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 91.0 (20 นัด)",
+        spw2Full: "RKT (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 416.0 / เรือ 416.0 (รวม 16 นัด + RKT Radius Lv.20!)",
+        spw3Full: "HVAA (ปลด Lv.20)", spw3Dmg: "ฟ้า 117.0 (พุ่งไวมาก)",
+        note3: "ปลดเพดาน 15 แล้ว (พกคู่ QAAM + RKT ได้แล้ว และที่ Lv.14 ปลด MSL Upgrade) พักคิวขึ้น Lv.20 ไว้ก่อนเพราะ RKT เล็งใช้งานจริงยากกว่าที่คิด!"
+      },
+      {
+        id: 29, code: "su34", name: "Su-34 Fullback", role: "Attacker",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "4 / 2 / 1",
+        spw1: "4AGM (28)", spw2: "UGBL (34)", spw3: "HCAA",
+        statusShort: "ตัน Lv.20/20 แล้ว ✅ (ดรอป XP 100% ลำที่ 5!) 🚀",
+        note1: "ตัน Lv.20/20 ในคลังแล้ว ✅ (ดรอป XP 100% ลำที่ 5!) 🚀 | มี Anti-Surface ×1.2 (Lv.11) + UGB Power (Lv.17) จัดเซ็ตเลี้ยวพริ้ว+บินไว+รีโหลดปกติ (UGBL 165 dmg วันช็อตทุกเป้าบนบก!)",
+        multAir: 50, multGnd: 137.5, multShip: 121,
+        mslAir: 20, mslGnd: 55, mslShip: 48.4,
+        spw1Full: "4AGM (เฉพาะพื้น/เรือ)", spw1Dmg: "พื้น 61.88 / เรือ 54.45 ต่อลูก (x4)",
+        spw2Full: "UGBL (ระเบิดยักษ์)", spw2Dmg: "พื้น 165.0 (ปกติ) หรือ 181.5 (เมื่อใส่ UGB Power ×1.1 Lv.17!)",
+        spw3Full: "HCAA (ปลด Lv.20)", spw3Dmg: "ฟ้า 30.0 (ไว้ช่วยยิงเครื่องบิน/ฮ.)",
+        note3: "ตัน 20/20 แล้ว (ดรอป XP 100%)! มี Anti-Surface ×1.2 (Lv.11) + UGB Power (Lv.17) จัดเซ็ตเลี้ยวพริ้ว+บินไว+รีโหลดปกติ (UGBL 165 dmg วันช็อตทุกเป้าบนบก!)"
+      },
+      {
+        id: 30, code: "su35", name: "Su-35S Flanker-E", role: "Fighter",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "2 / 4 / 1",
+        spw1: "6AAM", spw2: "LAGM", spw3: "HVAA",
+        statusShort: "ยังไม่ได้ซื้อ",
+        note1: "ยังไม่ได้ซื้อ | ปลดได้จริงครบ: Fighter ×1.25 * Anti-Air ×1.2 (Lv.5) * Air Boost ×1.15 (Lv.20) = 172.5%! พกคู่ 6AAM + HVAA ยิงเครื่องบินแรงสุดขั้ว!",
+        multAir: 172.5, multGnd: 87.5, multShip: 50,
+        mslAir: 69, mslGnd: 35, mslShip: 20,
+        spw1Full: "6AAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 86.25 ต่อลูก (ล็อก 6 เป้า)",
+        spw2Full: "LAGM (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 70.0 / เรือ 40.0",
+        spw3Full: "HVAA (ปลด Lv.20)", spw3Dmg: "ฟ้า 155.25 (พุ่งไวและแรงมาก!)",
+        note3: "ปลดได้จริงครบ: Fighter ×1.25 * Anti-Air ×1.2 (Lv.5) * Air Boost ×1.15 (Lv.20) = 172.5%! พกคู่ 6AAM + HVAA ยิงเครื่องบินแรงสุดขั้ว!"
+      },
+      {
+        id: 31, code: "su47", name: "Su-47 Berkut", role: "Multirole",
+        tier1: "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)", tier3: "กลุ่ม 2 (30 ทอง)",
+        goldTo20: 30, xpTo20: 11250, parts: "3 / 3 / 1",
+        spw1: "SAAM", spw2: "UGB", spw3: "HPAA",
+        statusShort: "ปลด 20 แล้ว (Lv.15/20) 🦅 [กำลังปั้นตันลำที่ 9!]",
+        note1: "ปลดเพดาน 20 แล้ว (Lv.15/20) 🦅 [กำลังปั้นตันลำที่ 9!] | ปลดมิสไซล์หมัดหนัก HPAA จัดเซ็ต 2 คู่ (Slot 1: HPAA+SAAM ลุยฟ้า / Slot 2: HPAA+UGB ลุยด่านผสม ยิงแล้วลืมบอมบ์ต่อเนื่อง!) เหลือเก็บเลเวลถึง Lv.17 (HPAA Guidance) และ Lv.20 (Anti-Air ×1.3 + ดรอป XP 100%)!",
+        multAir: 130, multGnd: 100, multShip: 100,
+        mslAir: 52, mslGnd: 40, mslShip: 40,
+        spw1Full: "SAAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 104.0 (ล็อกวงเรดาร์แม่นมาก)",
+        spw2Full: "UGB (เฉพาะพื้น/เรือ)", spw2Dmg: "พื้น 95.0 / เรือ 95.0 (+ UGB Radius Spec.)",
+        spw3Full: "HPAA (ปลด Lv.20)", spw3Dmg: "ฟ้า 156.0 (หมัดหนัก + HPAA Guidance +20% ที่ Lv.17!)",
+        note3: "ปลดเพดาน 20 แล้ว (Lv.15/20)! จัด 2 เซ็ตไร้รอยต่อ: Slot 1 (HPAA+SAAM) & Slot 2 (HPAA+UGB ยิงแล้วลืม ไม่ต้องเลี้ยงวง SAAM ตอนบอมบ์!) เหลือเก็บอีก 7,011 XP (36 แผ่น XP) จะตัน 20/20 ดรอป XP 100%!"
+      },
+      {
+        id: 32, code: "su57", name: "Su-57 Felon", role: "Fighter",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "2 / 4 / 1",
+        spw1: "QAAM", spw2: "HCAA", spw3: "LACM",
+        statusShort: "ตัน Lv.20/20 แล้ว ✅ (ดรอป XP 100% ลำที่ 1) 🏆",
+        note1: "ตัน Lv.20/20 ในคลังแล้ว ✅ (ดรอป XP 100% ลำที่ 1) 🏆 | เบอร์ 1 ประจำโหมด Scramble Lv.4! พกเดี่ยว QAAM ยิง MSL นำหลอก Flare แล้วรอหมด High-G Turn ยัด QAAM ใส่บอส!",
+        multAir: 150, multGnd: 87.5, multShip: 50,
+        mslAir: 66, mslGnd: 38.5, mslShip: 22,
+        spw1Full: "QAAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 105.0 (เลี้ยวตามเป้าหมายโหดสุด)",
+        spw2Full: "HCAA (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 90.0 (ยิงรัวต่อเนื่อง)",
+        spw3Full: "LACM (ปลด Lv.20)", spw3Dmg: "พื้น 87.5 / เรือ 50.0 (+ LACM Radius Lv.17)",
+        note3: "ตัน 20/20 แล้ว (ดรอป XP 100%)! เบอร์ 1 ประจำโหมด Scramble Lv.4 (พกเดี่ยว QAAM ยิง MSL นำหลอก Flare แล้วรอหมด High-G Turn ยัด QAAM ใส่บอส)!"
+      },
+      {
+        id: 33, code: "typn", name: "Typhoon", role: "Fighter",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "2 / 4 / 1",
+        spw1: "4AAM", spw2: "LAAM", spw3: "8AGM",
+        statusShort: "ยังไม่ได้ซื้อ",
+        note1: "ยังไม่ได้ซื้อ | ปลดได้จริงครบ: LAAM Range (Lv.5) + Anti-Air ×1.2 (Lv.14) + Air Boost ×1.15 (Lv.20) ซ้อนบัฟยิงฟ้า 172.5% ดัน LAAM แรงถึง 120.75 dmg/นัด!",
+        multAir: 172.5, multGnd: 87.5, multShip: 50,
+        mslAir: 69, mslGnd: 35, mslShip: 20,
+        spw1Full: "4AAM (เฉพาะอากาศ)", spw1Dmg: "ฟ้า 86.25 ต่อลูก (ล็อก 4 เป้า)",
+        spw2Full: "LAAM (เฉพาะอากาศ)", spw2Dmg: "ฟ้า 120.75 (ยิงไกล 10 กม. แรงสุดในเกม + LAAM Range Lv.5!)",
+        spw3Full: "8AGM (ปลด Lv.20)", spw3Dmg: "พื้น 39.38 / เรือ 22.5 ต่อลูก (ล็อก 8 เป้า)",
+        note3: "ปลดได้จริงครบ: LAAM Range (Lv.5) + Anti-Air ×1.2 (Lv.14) + Air Boost ×1.15 (Lv.20) ซ้อนบัฟยิงฟ้า 172.5% ดัน LAAM แรงถึง 120.75 dmg/นัด!"
+      },
+      {
+        id: 34, code: "x40a", name: "X-40 Nightmare", role: "Multirole",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)", tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60, xpTo20: 15000, parts: "3 / 3 / 1",
+        spw1: "UAVT (12)", spw2: "EMLB", spw3: "QAAM",
+        statusShort: "มีในคลังแล้ว (Lv.3/5) 🛸🆕 [ใช้ฟรี 0 ทอง!]",
+        note1: "มีในคลังแล้ว (Lv.3/5) 🛸🆕 | อีก 2 เลเวลปลดสกิล Anti-Air ×1.3 (Lv.5) ใช้โดรนเลเซอร์ UAVT ล็อก 4 เป้าฟรี 0 ทอง! (พร้อมมี Su-30SM -MHY- เต็ม Lv.5/5 ในคลังเป็นลำที่ 28!)",
+        multAir: 130, multGnd: 100, multShip: 100,
+        mslAir: 52, mslGnd: 40, mslShip: 40,
+        spw1Full: "UAVT (โดรนยิงเลเซอร์)", spw1Dmg: "ล็อก 4 เป้าพร้อมกัน (ฟ้า/พื้น/เรือ) ระยะ 5 กม. มุม 180° (~200-260 dmg/ลำ)!",
+        spw2Full: "EMLB (ปืนเรลกันชุด)", spw2Dmg: "ยิงรัวเป็นชุด ดาเมจ 80/นัด ความเร็ว 40,000 km/h!",
+        spw3Full: "QAAM (ปลด Lv.20)", spw3Dmg: "ฟ้า 78.0 (มิสไซล์เลี้ยวตามเป้าหมาย)",
+        note3: "อีก 2 เลเวลปลดสกิล Anti-Air ×1.3 (Lv.5) ใช้โดรนเลเซอร์ UAVT ล็อก 4 เป้าฟรี 0 ทอง! (พร้อมมี Su-30SM -MHY- เต็ม Lv.5/5 อาวุธ 8AAM/HPAA/LASM ในคลังเป็นลำที่ 28!)"
+      }
+    ];
+
+    const INITIAL_PLAN = [
+      {
+        cat: "ทรัพยากรและสถานะล่าสุด 💰🆙", order: "-",
+        aircraft: "มีในคลังรวม 28 ลำ (รวม Su-30SM Lv.5/5 & X-40 Lv.3/5) | แผ่น XP Memory 78 อัน (15,600 XP)!",
+        role: "-", tier: "-",
+        target: "ปลดเพดาน F/A-18C (Lv.22/25), Su-47 (Lv.15/20), และ Su-33 (Lv.10/15) เรียบร้อย!",
+        step: "พัก Su-33 ไว้ที่ Lv.15 (เพราะ RKT เล็งยาก) ทำให้คิวแปลนทองในคลังลดเหลือแค่ 5 ลำ (110 ใบทอง)!",
+        gold: 0, silver: 0, zoll: 0, totalZoll: 0,
+        note: "F-15J (Lv.8/10 ฟรี 0 ทอง) เอาไปลุย Scramble Lv.4 ยิง MSL นำหลอก Flare แล้วยัด HPAA 2 นัดบอส F-15E ร่วงเลย! | โอกาสเกิด Emergency Sortie เพิ่มเป็น 25%!"
+      },
+      {
+        cat: "1. ตันเพดานสูงสุดแล้ว (ดรอป XP 100% การันตี 7 ลำ) ✅", order: "0",
+        aircraft: "Su-57, ADFX-02, MiG-31B, F/A-18E, Su-34, Gripen E, FA-36",
+        role: "Fighter / Multirole / Attacker", tier: "Tier 2 & Tier 3 (Max Cap Lv.20)",
+        target: "Lv.20/20 (ตันเพดานสูงสุดของแพตช์นี้ทั้ง 7 ลำ!)",
+        step: "ปลดครบทุกขั้นแล้ว (การันตีดรอปแผ่น COMBAT XP Memory 100% ทุกตา!)",
+        gold: 0, silver: 0, zoll: 0, totalZoll: 0,
+        note: "Su-57 เบอร์ 1 ประจำ Scramble Lv.4! | Gripen E กวาด MVP 31,987 แต้มใน Shilage Castle Lv.2! | FA-36 พกเดี่ยว SASM 32 นัด ซ้อนรัศมี 3 ชั้น!"
+      },
+      {
+        cat: "2. ปลดเพดานสูงสุดแล้ว (กำลังเก็บเลเวลเข้าเส้นชัย!) 🚀🐝🦅", order: "0.1",
+        aircraft: "F/A-18C (Lv.22/25 -> 25/25) & Su-47 (Lv.15/20 -> 20/20)",
+        role: "Multirole (3/4/1 & 3/3/1)", tier: "กลุ่ม 1 (Lv.25) & กลุ่ม 2 (Lv.20)",
+        target: "ปลดเพดานสุดท้ายเสร็จแล้วทั้งคู่! ไม่ต้องใช้แปลนทองเพิ่มแล้ว!",
+        step: "บินสดหรือกดแผ่น XP Memory (มี 78 แผ่น = 15,600 XP) ให้ตันได้เลย!",
+        gold: 0, silver: 0, zoll: 0, totalZoll: 0,
+        note: "F/A-18C ได้ ARMS 4 ช่องแล้ว (LASM 22 + UGB 36)! | Su-47 จัด 2 เซ็ตไร้รอยต่อ (HPAA+SAAM และ HPAA+UGB) ใช้แค่ 36 แผ่น XP (7,011 XP) ก็ตัน 20/20!"
+      },
+      {
+        cat: "3. บินเก็บเลเวลสดฟรี (ไม่ต้องเสียแปลนทอง) 🔥🛸", order: "0.2",
+        aircraft: "Su-33 (10/15), EA-36 (12/15), EA-6B (10/15), A-6E (6/15), F-15J (8/10), X-40 (3/5)",
+        role: "ครบทุกคลาส!", tier: "กลุ่ม 1, 2, 3",
+        target: "ปลดเพดานรอไว้แล้ว! เอาไปบินสดเก็บเลเวลฟรีได้ทุกเมื่อ!",
+        step: "ไม่ต้องเสียแปลนทอง! (ส่วน Su-25SM บินสดเต็ม 15/15 และ Su-30SM เต็ม 5/5 แล้ว!)",
+        gold: 0, silver: 0, zoll: 0, totalZoll: 0,
+        note: "X-40 อีกแค่ 2 เลเวลปลด Anti-Air ×1.3 (Lv.5) ใช้โดรน UAVT ล็อก 4 เป้าฟรี 0 ทอง! | F-15J (Lv.8/10) ปลดครบทั้ง HPAA Guidance & Anti-Air ×1.2 แล้ว!"
+      },
+      {
+        cat: "คิวที่ 1 🔫💣🆙 (เป้าหมายถัดไป! ใช้ 20 ทอง)", order: "1",
+        aircraft: "F-4E Phantom II (ปลดเพดาน Lv.20 -> 25 ทวงคืนดรอป XP 100%!)",
+        role: "Multirole (3/4/1!)", tier: "กลุ่ม 1 (ขยายเพดาน Lv.25!)",
+        target: "Lv.20/20 -> 25/25 [ตันเพดานสูงสุดลำที่ 10!]",
+        step: "Limit Break 4 (Lv.20 -> 25) [ใช้ 20 ทอง / 45 เงิน / 60,000 Zoll]",
+        gold: 20, silver: 45, zoll: 60000, totalZoll: 105000,
+        note: "คิวที่ 1! กดปลดขึ้น Lv.25 รับ ARMS ช่องที่ 4 + ช่องสกิลที่ 4 (ใส่สกิลใหม่ Medium-Speed Turning เลี้ยวพริ้วขึ้น) และคืนสถานะการันตีดรอปแผ่น XP Memory 100%!"
+      },
+      {
+        cat: "คิวที่ 2 ⚓ (ใช้ 20 ทอง!)", order: "2",
+        aircraft: "F-2A Viper Zero (ตัวตึงถล่มกองเรือ LASM + UGB!)",
+        role: "Attacker (4/2/1)", tier: "กลุ่ม 2 (Tier 2: 11,250 XP)",
+        target: "Lv.15/15 -> 20/20 [ตันเพดานสูงสุดลำที่ 11!]",
+        step: "Limit Break 3 (Lv.15 -> 20) [ใช้ 20 ทอง / 60 เงิน / 60,000 Zoll]",
+        gold: 20, silver: 60, zoll: 60000, totalZoll: 120000,
+        note: "คิวที่ 2! เต็ม 15/15 รอแล้ว ใช้ 20 ทองปลด UGB Power ×1.1 & รัศมี +20% (Lv.17) + ช่องสกิลที่ 3 + เพิ่มลูก LASM/UGB สูงสุด + การันตีดรอปแผ่น XP 100%!"
+      },
+      {
+        cat: "คิวที่ 3 💣 (ใช้ 30 ทอง!)", order: "3",
+        aircraft: "F-15E Strike Eagle (ราชาบอมบ์พื้น XSDB + SFFS!)",
+        role: "Attacker (4/2/1)", tier: "กลุ่ม 3 (Tier 3: 15,000 XP)",
+        target: "Lv.15/15 -> 20/20 [ตันเพดานสูงสุดลำที่ 12!]",
+        step: "Limit Break 3 (Lv.15 -> 20) [ใช้ 30 ทอง / 90 เงิน / 90,000 Zoll]",
+        gold: 30, silver: 90, zoll: 90000, totalZoll: 180000,
+        note: "คิวที่ 3! (ใช้ทองจาก Season Pass 77 ใบทำคิวที่ 1 + 2 + 3 = 70 ใบได้ครบพอดี!) ดันตัวพ่อสายปูพรมตัน 20/20 เอาลูกระเบิดสูงสุด + พาร์ท 4/2/1 + ดรอป XP 100%!"
+      },
+      {
+        cat: "คิวที่ 4 📡 (ใช้ 30 ทอง!)", order: "4",
+        aircraft: "EA-36 Barricader (สายซัพพอร์ต EW ท็อปคลาส!)",
+        role: "EW (3/2/2)", tier: "กลุ่ม 3 (Tier 3: 15,000 XP)",
+        target: "Lv.12/15 -> 15/15 -> 20/20 [ตันเพดานสูงสุดลำที่ 13!]",
+        step: "Limit Break 3 (Lv.15 -> 20) [ใช้ 30 ทอง / 90 เงิน / 90,000 Zoll]",
+        gold: 30, silver: 90, zoll: 90000, totalZoll: 180000,
+        note: "คิวที่ 4! พอบินสดเต็ม 15 ใช้ 30 ทองปลดขึ้น 20 ได้อาวุธ XSDB (บอมบ์พื้น 4 เป้า) พกคู่ IEWS + XSDB ตันครบทั้ง 4 คลาสในเกม!"
+      },
+      {
+        cat: "คิวที่ 5 ✈️🆙 (ใช้แค่ 10 ทอง — ตัวคั่นจังหวะ!)", order: "5",
+        aircraft: "F-14D Super Tomcat (สไนเปอร์ LAAM + SAAM 105 dmg!)",
+        role: "Fighter (2/4/1)", tier: "กลุ่ม 1 (ขยายเพดาน Lv.25!)",
+        target: "Lv.15/15 -> 20/20 (10 ทอง) [หรือไปต่อ Lv.25 อีก 20 ทอง]",
+        step: "Limit Break 3 (Lv.15 -> 20) [ใช้แค่ 10 ทอง — เอาเศษ 7 ใบจาก Pass มาสมทบได้!]",
+        gold: 10, silver: 30, zoll: 30000, totalZoll: 60000,
+        note: "ตัวคั่นจังหวะ 10 ทอง! (หมายเหตุ: เนื่องจาก F-14D ขยายเพดานไป Lv.25 แล้ว ถ้าจะเอาการันตีดรอป XP 100% ต้องดันต่อถึง Lv.25 ด้วยอีก 20 ทอง)"
+      },
+      {
+        cat: "สรุปรวมคิวหลักในคลังทั้ง 5 ลำ 🏆", order: "-",
+        aircraft: "F-4E (Lv.25) -> F-2A (Lv.20) -> F-15E (Lv.20) -> EA-36 (Lv.20) -> F-14D",
+        role: "ครบทั้ง 4 คลาส!", tier: "-",
+        target: "ได้เครื่องตันเพดานสูงสุดรวม 13-14 ลำในคลัง!",
+        step: "เพราะปลด F/A-18C, Su-47, Su-33 ไปแล้ว และพัก Su-33 ไว้ที่ Lv.15!",
+        gold: 110, silver: 315, zoll: 330000, totalZoll: 645000,
+        note: "แปลนทองจาก Season Pass อีก 77 ใบ จะเก็บคิวที่ 1 (F-4E 20) + คิวที่ 2 (F-2A 20) + คิวที่ 3 (F-15E 30) = 70 ใบ ได้ครบทั้ง 3 ลำรวด เหลือทอนอีก 7 ใบ!"
+      },
+      {
+        cat: "ตัวเลือกเสริม (ของเล่นเมต้า 30 ทอง): F-35C / Rafale M ⚡🇫🇷", order: "6",
+        aircraft: "F-35C (ปั้นแค่ Lv.15 ซ้อนฟ้า 169%!) หรือ Rafale M (LAAM+LACM)",
+        role: "Multirole (3/3/1)", tier: "กลุ่ม 3 (Tier 3)",
+        target: "F-35C แค่ Lv.14-15 (30 ทอง) หรือ Rafale M ถึง Lv.20 (60 ทอง)",
+        step: "ทางเลือกเสริมหากอยากลองของแปลกใหม่หลังจบคิวหลัก!",
+        gold: 30, silver: 60, zoll: 60000, totalZoll: 154000,
+        note: "F-35C อัปแค่ Lv.14-15 (ใช้ 30 ทอง) ซ้อน Anti-Air ×1.3 สองช่อง = 169% (MSL ยิงฟ้า 81.12 dmg วันช็อต Su-57 / HCAA 101.4 dmg)!"
+      },
+      {
+        cat: "สรุปสูตรสำเร็จโหมด Scramble Lv.4 👑🎯", order: "-",
+        aircraft: "Su-57 (QAAM) & F-15J (Lv.8/10: HPAA + Guidance Lv.5 + Anti-Air Lv.8)",
+        role: "Fighter (150% Air!)", tier: "Tier 3 & Tier 2 (0 ทอง!)",
+        target: "สเต็ปปราบบอส Scramble Lv.4 แบบการันตีโดน 100%!",
+        step: "ยิง MSL นำหลอกให้บอสปล่อย Flare -> รอจังหวะหมด High-G Turn -> ยัด QAAM / HPAA!",
+        gold: 0, silver: 0, zoll: 0, totalZoll: 0,
+        note: "พิสูจน์แล้วในสนามจริง! ขนาด F-15J (Lv.8/10 ใช้ 0 ทอง) ใช้ทริคนี้ยังสอยบอส F-15E ใน Scramble Lv.4 ร่วงใน HPAA แค่ 2 นัดเท่านั้น!"
+      },
+      {
+        cat: "เจาะลึกเซ็ตเทพ FA-36 (Lv.20/20) 🔥🎯", order: "-",
+        aircraft: "FA-36 Game (GUN 1867 / MSL 160 / FLR 4 / SASM 32 นัด)",
+        role: "Fighter (2/4/1!)", tier: "กลุ่ม 3 (Tier 3)",
+        target: "ตัน Lv.20/20 เรียบร้อย (ดรอป XP 100%)! ช่องพาร์ท 2/4/1!",
+        step: "ซ้อนรัศมีระเบิด SASM 3 ชั้น (+20% Ability + 30% ★ + 50% ★★)!",
+        gold: 0, silver: 0, zoll: 0, totalZoll: 0,
+        note: "ใส่ ARMS 4 ช่อง: Aerial Suppression ★ & ★★ + Hybrid Sight II + Guidance SP.W II (และมี Slot 16 จัดคู่ SOD + SASM ไว้พร้อมลุยทุกด่าน)!"
+      },
+      {
+        cat: "เจาะลึกคู่หูสลับขั้ว Gripen E (20/20) ⚔️ F/A-18C (22/25) ☯️", order: "-",
+        aircraft: "Gripen E (LAAM 18 + SASM 24) & F/A-18C (ARMS 4 ช่อง: LASM 22 + UGB 36)",
+        role: "Multirole (3/3/1 & 3/4/1!)", tier: "กลุ่ม 2 & กลุ่ม 1 (🆙 Lv.25!)",
+        target: "Gripen E ตัน 20/20 | F/A-18C ปลดเพดาน 25 แล้ว (Lv.22/25)!",
+        step: "Gripen E: SPW ยิงฟ้า + MSL ยิงพื้น | F/A-18C: SPW ยิงพื้น/เรือ + MSL ยิงฟ้า!",
+        gold: 0, silver: 0, zoll: 0, totalZoll: 0,
+        note: "Gripen E คว้า MVP 31,987 แต้มใน Shilage Castle Lv.2! | F/A-18C ได้ ARMS 4 ช่องแล้ว เหลืออีก 3 เลเวลจะตัน 25/25 เปิดช่องสกิลที่ 4 และดรอป XP 100%!"
+      },
+      {
+        cat: "เจาะลึกว่าที่ตัวตึงลำที่ 9: Su-47 Berkut (Lv.15/20) 🦅🚀", order: "-",
+        aircraft: "Su-47 Berkut (จัด 2 เซ็ตใหม่: Slot 1 HPAA + SAAM และ Slot 2 HPAA + UGB!)",
+        role: "Multirole (3/3/1)", tier: "กลุ่ม 2 (Tier 2: Max Lv.20)",
+        target: "ปลดเพดาน 20 เรียบร้อย! (เหลือเก็บอีก 7,011 XP = 36 แผ่น XP Memory จะตัน 20/20!)",
+        step: "ที่ Lv.17 ได้ HPAA Guidance (+20% Homing) และที่ Lv.20 ได้ Anti-Air ×1.3!",
+        gold: 0, silver: 0, zoll: 0, totalZoll: 0,
+        note: "เปลี่ยนจาก SAAM+UGB เป็น HPAA+UGB เพราะ SAAM ต้องคอยเชิดหัวเลี้ยงวงเรดาร์ทำให้เสียจังหวะทิ้งระเบิด พอใช้ HPAA (ยิงแล้วลืม 156 dmg) คู่กับ UGB จึงโฉบบอมบ์สลับสอยเครื่องบินได้ต่อเนื่องไร้รอยต่อ!"
+      }
+    ];
+
+    const STORAGE_KEY = "ac8_online_master_db_v102";
+
+    let state = {
+      activeTab: "sheet1",
+      search: "",
+      roleFilter: "ALL",
+      statusFilter: "ALL",
+      sortCol: "id",
+      sortDir: "asc",
+      resources: {
+        zoll: "261,890",
+        gold: "1",
+        xp: "78"
+      },
+      aircraft: JSON.parse(JSON.stringify(INITIAL_AIRCRAFT)),
+      plan: JSON.parse(JSON.stringify(INITIAL_PLAN))
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.aircraft) && parsed.aircraft.length === 34) {
+            state.aircraft = parsed.aircraft;
+          }
+          if (Array.isArray(parsed.plan)) {
+            state.plan = parsed.plan;
+          }
+          if (parsed.resources) {
+            state.resources = parsed.resources;
+          }
+        }
+      } catch (e) {
+        // Fallback to in-memory default state
+      }
+      document.getElementById("res-zoll").value = state.resources.zoll;
+      document.getElementById("res-gold").value = state.resources.gold;
+      document.getElementById("res-xp").value = state.resources.xp;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          resources: state.resources,
+          aircraft: state.aircraft,
+          plan: state.plan
+        }));
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframe
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getStatusClass(text) {
+      const s = String(text || "");
+      if (s.includes("ตัน Lv.20/20") || s.includes("ดรอป XP 100%")) return "status-max";
+      if (s.includes("คิวที่") || s.includes("ปลด 25") || s.includes("ปลด 20")) return "status-queue";
+      if (s.includes("ยังไม่ได้ซื้อ")) return "status-unowned";
+      return "status-owned";
+    }
+
+    function matchesAircraftFilter(ac) {
+      if (state.roleFilter !== "ALL" && ac.role !== state.roleFilter) return false;
+
+      const combinedStatus = `${ac.statusShort} ${ac.note1} ${ac.note3}`;
+      if (state.statusFilter === "MAX" && !combinedStatus.includes("ดรอป XP 100% ลำที่")) return false;
+      if (state.statusFilter === "LV25" && !combinedStatus.includes("Lv.25")) return false;
+      if (state.statusFilter === "QUEUE" && !combinedStatus.includes("คิวที่") && !combinedStatus.includes("กำลังปั้น")) return false;
+      if (state.statusFilter === "OWNED" && ac.statusShort.includes("ยังไม่ได้ซื้อ")) return false;
+      if (state.statusFilter === "UNOWNED" && !ac.statusShort.includes("ยังไม่ได้ซื้อ")) return false;
+
+      if (state.search.trim() !== "") {
+        const q = state.search.trim().toLowerCase();
+        const hay = `${ac.id} ${ac.code} ${ac.name} ${ac.role} ${ac.spw1} ${ac.spw2} ${ac.spw3} ${ac.statusShort} ${ac.note1} ${ac.note3}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function getSortedAircraft(list) {
+      const copy = [...list];
+      const col = state.sortCol;
+      const dir = state.sortDir === "asc" ? 1 : -1;
+      copy.sort((a, b) => {
+        let va = a[col];
+        let vb = b[col];
+        if (typeof va === "number" && typeof vb === "number") {
+          return (va - vb) * dir;
+        }
+        return String(va ?? "").localeCompare(String(vb ?? ""), "th") * dir;
+      });
+      return copy;
+    }
+
+    function sortIndicator(col) {
+      if (state.sortCol !== col) return "";
+      return state.sortDir === "asc" ? " ▲" : " ▼";
+    }
+
+    function renderSheet1() {
+      const filtered = getSortedAircraft(state.aircraft.filter(matchesAircraftFilter));
+      if (filtered.length === 0) {
+        return `<div class="empty-state">ไม่พบข้อมูลเครื่องบินที่ตรงกับตัวกรอง</div>`;
+      }
+
+      let rowsHtml = filtered.map(ac => {
+        const onlineUrl = `https://ac8-database.pages.dev/aircraft/${encodeURIComponent(ac.code)}/#online`;
+        const hangarUrl = `https://ac8-database.pages.dev/hangar/${encodeURIComponent(ac.code)}/`;
+        return `
+          <tr class="row-clickable" data-edit-ac="${ac.id}" title="คลิกเพื่อแก้ไขข้อมูล ${escapeHtml(ac.name)}">
+            <td class="num">${ac.id}</td>
+            <td>
+              <a href="${onlineUrl}" target="_blank" rel="noopener" class="link-chip" onclick="event.stopPropagation();">
+                ${escapeHtml(ac.code)} ↗
+              </a>
+            </td>
+            <td>
+              <a href="${hangarUrl}" target="_blank" rel="noopener" style="font-weight:700;" onclick="event.stopPropagation();">
+                ${escapeHtml(ac.name)} 🛠️
+              </a>
+            </td>
+            <td><span class="badge role-${escapeHtml(ac.role)}">${escapeHtml(ac.role)}</span></td>
+            <td>${escapeHtml(ac.tier1)}</td>
+            <td class="num">${ac.goldTo20.toLocaleString()}</td>
+            <td class="num">${ac.xpTo20.toLocaleString()}</td>
+            <td style="white-space:nowrap; font-weight:600;">${escapeHtml(ac.parts)}</td>
+            <td><span class="spw-tag">${escapeHtml(ac.spw1)}</span></td>
+            <td><span class="spw-tag">${escapeHtml(ac.spw2)}</span></td>
+            <td><span class="spw-tag">${escapeHtml(ac.spw3)}</span></td>
+            <td class="note-text ${getStatusClass(ac.note1)}">${escapeHtml(ac.note1)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable num" data-sort="id">ลำดับ${sortIndicator("id")}</th>
+              <th class="sortable" data-sort="code">ชื่อแฟ้ม (#online)${sortIndicator("code")}</th>
+              <th class="sortable" data-sort="name">ชื่อเครื่องบิน (Hangar)${sortIndicator("name")}</th>
+              <th class="sortable" data-sort="role">คลาส${sortIndicator("role")}</th>
+              <th class="sortable" data-sort="tier1">กลุ่มราคา (Tier)${sortIndicator("tier1")}</th>
+              <th class="sortable num" data-sort="goldTo20">แปลนทองรวมถึง Lv.20${sortIndicator("goldTo20")}</th>
+              <th class="sortable num" data-sort="xpTo20">XP รวมถึง Lv.20${sortIndicator("xpTo20")}</th>
+              <th>ช่องพาร์ท (B/A/M)</th>
+              <th>SPW 1 (Lv.1)</th>
+              <th>SPW 2 (LB 1 / LB 2)</th>
+              <th>SPW 3 (LB 3: Lv.20)</th>
+              <th>สถานะในคลังของคุณ & จุดเด่นโหมด Online (คลิกแถวเพื่อแก้ไข)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function renderSheet2() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.plan.map((item, idx) => ({ ...item, _idx: idx })).filter(item => {
+        if (!q) return true;
+        const hay = `${item.cat} ${item.aircraft} ${item.role} ${item.tier} ${item.target} ${item.step} ${item.note}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (filtered.length === 0) {
+        return `<div class="empty-state">ไม่พบรายการแผนอัปเกรดที่ตรงกับคำค้นหา</div>`;
+      }
+
+      let rowsHtml = filtered.map(item => `
+        <tr class="row-clickable" data-edit-plan="${item._idx}" title="คลิกเพื่อแก้ไขแถวแผนอัปเกรดนี้">
+          <td style="font-weight:700; color:#f8fafc; white-space:nowrap;">${escapeHtml(item.cat)}</td>
+          <td class="num">${escapeHtml(item.order)}</td>
+          <td style="font-weight:700; color:var(--brand); min-width:220px;">${escapeHtml(item.aircraft)}</td>
+          <td>${escapeHtml(item.role)}</td>
+          <td>${escapeHtml(item.tier)}</td>
+          <td style="color:#fde68a; font-weight:600;">${escapeHtml(item.target)}</td>
+          <td>${escapeHtml(item.step)}</td>
+          <td class="num" style="font-weight:700; color:#fbbf24;">${Number(item.gold || 0).toLocaleString()}</td>
+          <td class="num">${Number(item.silver || 0).toLocaleString()}</td>
+          <td class="num">${Number(item.zoll || 0).toLocaleString()}</td>
+          <td class="num">${Number(item.totalZoll || 0).toLocaleString()}</td>
+          <td class="note-text">${escapeHtml(item.note)}</td>
+        </tr>
+      `).join("");
+
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th>หมวดหมู่ / ลำดับคิว</th>
+              <th class="num">คิว</th>
+              <th>เครื่องบิน / รายการ</th>
+              <th>คลาส & ช่องพาร์ท</th>
+              <th>กลุ่มราคา (Tier)</th>
+              <th>เป้าหมายเลเวล</th>
+              <th>ขั้นตอนการอัปเกรด</th>
+              <th class="num">แปลนทอง</th>
+              <th class="num">แปลนเงิน</th>
+              <th class="num">ค่าปลดเพดาน (Zoll)</th>
+              <th class="num">รวม Zoll ทั้งสิ้น</th>
+              <th>หมายเหตุ & เซ็ตแนะนำ (คลิกแถวเพื่อแก้ไข)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function renderSheet3() {
+      const filtered = getSortedAircraft(state.aircraft.filter(matchesAircraftFilter));
+      if (filtered.length === 0) {
+        return `<div class="empty-state">ไม่พบข้อมูลเครื่องบินที่ตรงกับตัวกรอง</div>`;
+      }
+
+      let rowsHtml = filtered.map(ac => {
+        const onlineUrl = `https://ac8-database.pages.dev/aircraft/${encodeURIComponent(ac.code)}/#online`;
+        const hangarUrl = `https://ac8-database.pages.dev/hangar/${encodeURIComponent(ac.code)}/`;
+        return `
+          <tr class="row-clickable" data-edit-ac="${ac.id}" title="คลิกเพื่อแก้ไขข้อมูล ${escapeHtml(ac.name)}">
+            <td class="num">${ac.id}</td>
+            <td>
+              <a href="${onlineUrl}" target="_blank" rel="noopener" class="link-chip" onclick="event.stopPropagation();">
+                ${escapeHtml(ac.code)} ↗
+              </a>
+            </td>
+            <td>
+              <a href="${hangarUrl}" target="_blank" rel="noopener" style="font-weight:700;" onclick="event.stopPropagation();">
+                ${escapeHtml(ac.name)} 🛠️
+              </a>
+            </td>
+            <td class="${getStatusClass(ac.statusShort)}" style="white-space:nowrap;">${escapeHtml(ac.statusShort)}</td>
+            <td><span class="badge role-${escapeHtml(ac.role)}">${escapeHtml(ac.role)}</span></td>
+            <td style="white-space:nowrap;">${escapeHtml(ac.tier3)}</td>
+            <td class="num">${ac.multAir}%</td>
+            <td class="num">${ac.multGnd}%</td>
+            <td class="num">${ac.multShip}%</td>
+            <td class="num" style="font-weight:700; color:#7dd3fc;">${ac.mslAir}</td>
+            <td class="num">${ac.mslGnd}</td>
+            <td class="num">${ac.mslShip}</td>
+            <td><span class="spw-tag">${escapeHtml(ac.spw1Full)}</span></td>
+            <td>${escapeHtml(ac.spw1Dmg)}</td>
+            <td><span class="spw-tag">${escapeHtml(ac.spw2Full)}</span></td>
+            <td>${escapeHtml(ac.spw2Dmg)}</td>
+            <td><span class="spw-tag">${escapeHtml(ac.spw3Full)}</span></td>
+            <td>${escapeHtml(ac.spw3Dmg)}</td>
+            <td class="note-text">${escapeHtml(ac.note3)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th class="sortable num" data-sort="id">ลำดับ${sortIndicator("id")}</th>
+              <th class="sortable" data-sort="code">ชื่อแฟ้ม${sortIndicator("code")}</th>
+              <th class="sortable" data-sort="name">เครื่องบิน${sortIndicator("name")}</th>
+              <th class="sortable" data-sort="statusShort">สถานะในคลังจริง${sortIndicator("statusShort")}</th>
+              <th class="sortable" data-sort="role">คลาส${sortIndicator("role")}</th>
+              <th>กลุ่มราคา</th>
+              <th class="sortable num" data-sort="multAir">ยิงฟ้า (%)${sortIndicator("multAir")}</th>
+              <th class="sortable num" data-sort="multGnd">ยิงพื้น (%)${sortIndicator("multGnd")}</th>
+              <th class="sortable num" data-sort="multShip">ยิงเรือ (%)${sortIndicator("multShip")}</th>
+              <th class="sortable num" data-sort="mslAir">MSL ฟ้า${sortIndicator("mslAir")}</th>
+              <th class="sortable num" data-sort="mslGnd">MSL พื้น${sortIndicator("mslGnd")}</th>
+              <th class="sortable num" data-sort="mslShip">MSL เรือ${sortIndicator("mslShip")}</th>
+              <th>SPW 1</th>
+              <th>ดาเมจจริง SPW 1</th>
+              <th>SPW 2</th>
+              <th>ดาเมจจริง SPW 2</th>
+              <th>SPW 3 (Lv.20)</th>
+              <th>ดาเมจจริง SPW 3</th>
+              <th>Abilities เด่น & คอมโบอาวุธแนะนำ (คลิกแถวเพื่อแก้ไข)</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function render() {
+      const container = document.getElementById("table-container");
+      const roleSelect = document.getElementById("role-filter");
+      const statusSelect = document.getElementById("status-filter");
+      const addPlanBtn = document.getElementById("btn-add-plan");
+
+      if (state.activeTab === "sheet2") {
+        roleSelect.style.display = "none";
+        statusSelect.style.display = "none";
+        addPlanBtn.style.display = "inline-block";
+        container.innerHTML = renderSheet2();
+      } else {
+        roleSelect.style.display = "inline-block";
+        statusSelect.style.display = "inline-block";
+        addPlanBtn.style.display = "none";
+        container.innerHTML = state.activeTab === "sheet1" ? renderSheet1() : renderSheet3();
+      }
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        state.activeTab = btn.getAttribute("data-tab");
+        render();
+      });
+    });
+
+    document.getElementById("search-input").addEventListener("input", e => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.getElementById("role-filter").addEventListener("change", e => {
+      state.roleFilter = e.target.value;
+      render();
+    });
+
+    document.getElementById("status-filter").addEventListener("change", e => {
+      state.statusFilter = e.target.value;
+      render();
+    });
+
+    ["res-zoll", "res-gold", "res-xp"].forEach(id => {
+      document.getElementById(id).addEventListener("input", () => {
+        state.resources.zoll = document.getElementById("res-zoll").value;
+        state.resources.gold = document.getElementById("res-gold").value;
+        state.resources.xp = document.getElementById("res-xp").value;
+        saveState();
+      });
+    });
+
+    document.getElementById("table-container").addEventListener("click", e => {
+      const sortTh = e.target.closest("th.sortable");
+      if (sortTh) {
+        const col = sortTh.getAttribute("data-sort");
+        if (state.sortCol === col) {
+          state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+        } else {
+          state.sortCol = col;
+          state.sortDir = "asc";
+        }
+        render();
+        return;
+      }
+
+      const acRow = e.target.closest("tr[data-edit-ac]");
+      if (acRow) {
+        const id = Number(acRow.getAttribute("data-edit-ac"));
+        openEditAircraftModal(id);
+        return;
+      }
+
+      const planRow = e.target.closest("tr[data-edit-plan]");
+      if (planRow) {
+        const idx = Number(planRow.getAttribute("data-edit-plan"));
+        openEditPlanModal(idx);
+      }
+    });
+
+    // Aircraft Edit Modal
+    function openEditAircraftModal(id) {
+      const ac = state.aircraft.find(x => x.id === id);
+      if (!ac) return;
+      document.getElementById("edit-aircraft-title").textContent = `แก้ไขข้อมูล: #${ac.id} ${ac.name} (${ac.code})`;
+      document.getElementById("ac-id").value = ac.id;
+      document.getElementById("ac-status").value = ac.statusShort;
+      document.getElementById("ac-parts").value = ac.parts;
+      document.getElementById("ac-spw1").value = ac.spw1;
+      document.getElementById("ac-spw2").value = ac.spw2;
+      document.getElementById("ac-spw3").value = ac.spw3;
+      document.getElementById("ac-note1").value = ac.note1;
+      document.getElementById("ac-note3").value = ac.note3;
+      document.getElementById("edit-aircraft-modal").classList.add("open");
+    }
+
+    function closeAircraftModal() {
+      document.getElementById("edit-aircraft-modal").classList.remove("open");
+    }
+    document.getElementById("close-aircraft-modal").addEventListener("click", closeAircraftModal);
+    document.getElementById("cancel-aircraft-btn").addEventListener("click", closeAircraftModal);
+
+    document.getElementById("aircraft-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = Number(document.getElementById("ac-id").value);
+      const ac = state.aircraft.find(x => x.id === id);
+      if (ac) {
+        ac.statusShort = document.getElementById("ac-status").value;
+        ac.parts = document.getElementById("ac-parts").value;
+        ac.spw1 = document.getElementById("ac-spw1").value;
+        ac.spw2 = document.getElementById("ac-spw2").value;
+        ac.spw3 = document.getElementById("ac-spw3").value;
+        ac.note1 = document.getElementById("ac-note1").value;
+        ac.note3 = document.getElementById("ac-note3").value;
+        saveState();
+        render();
+      }
+      closeAircraftModal();
+    });
+
+    // Plan Edit Modal
+    function openEditPlanModal(idx) {
+      const isNew = idx === -1;
+      const item = isNew ? {
+        cat: "คิวใหม่", order: "-", aircraft: "", role: "", tier: "",
+        target: "", step: "", gold: 0, silver: 0, zoll: 0, totalZoll: 0, note: ""
+      } : state.plan[idx];
+      if (!item) return;
+
+      document.getElementById("edit-plan-title").textContent = isNew ? "เพิ่มรายการแผนอัปเกรดใหม่" : `แก้ไขแผน: ${item.cat}`;
+      document.getElementById("plan-index").value = idx;
+      document.getElementById("plan-cat").value = item.cat;
+      document.getElementById("plan-order").value = item.order;
+      document.getElementById("plan-aircraft").value = item.aircraft;
+      document.getElementById("plan-role").value = item.role;
+      document.getElementById("plan-tier").value = item.tier;
+      document.getElementById("plan-target").value = item.target;
+      document.getElementById("plan-step").value = item.step;
+      document.getElementById("plan-gold").value = item.gold;
+      document.getElementById("plan-silver").value = item.silver;
+      document.getElementById("plan-zoll").value = item.zoll;
+      document.getElementById("plan-totalzoll").value = item.totalZoll;
+      document.getElementById("plan-note").value = item.note;
+      document.getElementById("edit-plan-modal").classList.add("open");
+    }
+
+    function closePlanModal() {
+      document.getElementById("edit-plan-modal").classList.remove("open");
+    }
+    document.getElementById("close-plan-modal").addEventListener("click", closePlanModal);
+    document.getElementById("cancel-plan-btn").addEventListener("click", closePlanModal);
+    document.getElementById("btn-add-plan").addEventListener("click", () => openEditPlanModal(-1));
+
+    document.getElementById("plan-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const idx = Number(document.getElementById("plan-index").value);
+      const updated = {
+        cat: document.getElementById("plan-cat").value,
+        order: document.getElementById("plan-order").value,
+        aircraft: document.getElementById("plan-aircraft").value,
+        role: document.getElementById("plan-role").value,
+        tier: document.getElementById("plan-tier").value,
+        target: document.getElementById("plan-target").value,
+        step: document.getElementById("plan-step").value,
+        gold: Number(document.getElementById("plan-gold").value || 0),
+        silver: Number(document.getElementById("plan-silver").value || 0),
+        zoll: Number(document.getElementById("plan-zoll").value || 0),
+        totalZoll: Number(document.getElementById("plan-totalzoll").value || 0),
+        note: document.getElementById("plan-note").value
+      };
+      if (idx === -1) {
+        state.plan.push(updated);
+      } else if (state.plan[idx]) {
+        state.plan[idx] = updated;
+      }
+      saveState();
+      render();
+      closePlanModal();
+    });
+
+    // Backup / Restore JSON Modal
+    const backupModal = document.getElementById("backup-modal");
+    document.getElementById("btn-backup").addEventListener("click", () => {
+      const payload = {
+        updatedAt: new Date().toISOString(),
+        resources: state.resources,
+        aircraft: state.aircraft,
+        plan: state.plan
+      };
+      document.getElementById("backup-json").value = JSON.stringify(payload, null, 2);
+      backupModal.classList.add("open");
+    });
+
+    document.getElementById("close-backup-modal").addEventListener("click", () => {
+      backupModal.classList.remove("open");
+    });
+
+    document.getElementById("btn-copy-json").addEventListener("click", () => {
+      const ta = document.getElementById("backup-json");
+      ta.select();
+      try {
+        navigator.clipboard.writeText(ta.value);
+      } catch (e) {
+        document.execCommand("copy");
+      }
+    });
+
+    document.getElementById("btn-import-json").addEventListener("click", () => {
+      const raw = document.getElementById("backup-json").value;
+      try {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.aircraft)) state.aircraft = parsed.aircraft;
+        if (Array.isArray(parsed.plan)) state.plan = parsed.plan;
+        if (parsed.resources) {
+          state.resources = parsed.resources;
+          document.getElementById("res-zoll").value = state.resources.zoll || "";
+          document.getElementById("res-gold").value = state.resources.gold || "";
+          document.getElementById("res-xp").value = state.resources.xp || "";
+        }
+        saveState();
+        render();
+        backupModal.classList.remove("open");
+      } catch (err) {
+        const ta = document.getElementById("backup-json");
+        ta.style.borderColor = "#ef4444";
+      }
+    });
+
+    // Reset button
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state.aircraft = JSON.parse(JSON.stringify(INITIAL_AIRCRAFT));
+      state.plan = JSON.parse(JSON.stringify(INITIAL_PLAN));
+      state.resources = { zoll: "261,890", gold: "1", xp: "78" };
+      document.getElementById("res-zoll").value = state.resources.zoll;
+      document.getElementById("res-gold").value = state.resources.gold;
+      document.getElementById("res-xp").value = state.resources.xp;
+      saveState();
+      render();
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
