@@ -223,6 +223,165 @@
       gap: var(--space-2);
     }
 
+    /* Simulator Panel Styling */
+    .simulator-card {
+      background: linear-gradient(135deg, #12213a 0%, #0d1726 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+      box-shadow: var(--shadow);
+    }
+    .sim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      padding-bottom: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+    .sim-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-4);
+    }
+    .sim-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+    .sim-form-group label {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .sim-select-multi {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 120px;
+      font: inherit;
+    }
+    .sim-select-multi option {
+      padding: 6px var(--space-2);
+      border-radius: 4px;
+      margin-bottom: 2px;
+    }
+    .sim-select-multi option:checked {
+      background-color: var(--brand);
+      color: var(--brand-ink);
+    }
+    .sim-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      justify-content: space-between;
+    }
+    .sim-list {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sim-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid rgba(36, 54, 82, 0.65);
+    }
+    .sim-item.checked {
+      border-color: var(--brand);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .sim-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 190px;
+    }
+    .sim-item-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .sim-num-input, .sim-cap-select {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 3px 6px;
+      text-align: center;
+    }
+    .sim-num-input {
+      width: 52px;
+    }
+    .sim-cap-select {
+      width: 64px;
+    }
+    .sim-results {
+      background: rgba(11, 17, 27, 0.6);
+      border-radius: 8px;
+      padding: var(--space-3);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+    .sim-res-row {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-1) 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+    .sim-res-row:last-child {
+      border-bottom: none;
+    }
+    .sim-res-label {
+      color: var(--muted);
+    }
+    .sim-res-val {
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .sim-res-val.highlight {
+      color: var(--accent);
+    }
+    .sim-hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
     .btn {
       font: inherit;
       font-size: 13px;
@@ -252,6 +411,27 @@
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
+    .btn-move {
+      padding: 4px 7px;
+      font-size: 11px;
+      line-height: 1;
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--brand);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-block;
+    }
+    .btn-move:hover {
+      background: var(--surface-hover);
+      border-color: var(--brand);
+    }
+    .btn-move:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      border-color: var(--border);
+    }
 
     /* Table Styles */
     .table-card {
@@ -263,6 +443,10 @@
     }
     .table-scroll {
       overflow-x: auto;
+      max-height: calc(100vh - 230px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) var(--surface);
     }
     table {
       width: 100%;
@@ -278,6 +462,9 @@
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
       user-select: none;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
     th.sortable {
       cursor: pointer;
@@ -514,6 +701,56 @@
         3_เทียบดาเมจจริงครบ34ลำ
       </button>
     </nav>
+
+    <!-- Upgrade Cost Simulator Panel -->
+    <section class="simulator-card" id="upgrade-simulator-panel">
+      <div class="sim-header">
+        <h3 class="sim-title">
+          <span>🛠️ เครื่องคำนวณและจำลองงบประมาณการอัปเกรด (Upgrade Simulator)</span>
+        </h3>
+        <div class="sim-controls-row">
+          <label for="sim-role-filter" style="font-size:12px; color:var(--muted); font-weight:600;">กรองคลาส:</label>
+          <select id="sim-role-filter" class="select-input" style="padding:4px 10px; font-size:12px;" aria-label="กรองเครื่องบินจำลองตามคลาส">
+            <option value="ALL">ทุกคลาส (All Roles)</option>
+            <option value="Fighter">Fighter</option>
+            <option value="Multirole">Multirole</option>
+            <option value="Attacker">Attacker</option>
+            <option value="EW">EW</option>
+          </select>
+        </div>
+      </div>
+      <div class="sim-grid">
+        <div class="sim-form-group">
+          <label>ติ๊กเลือกเครื่องบิน และปรับเลเวลปัจจุบัน / เพดานเลเวลปัจจุบันได้ตามต้องการ:</label>
+          <div id="sim-aircraft-list" class="sim-list" role="group" aria-label="รายการเครื่องบินจำลองอัปเกรด"></div>
+        </div>
+        <div class="sim-results">
+          <div class="sim-res-row">
+            <span class="sim-res-label">✈️ เครื่องบินที่เลือก:</span>
+            <span id="sim-res-count" class="sim-res-val">0 ลำ</span>
+          </div>
+          <div class="sim-res-row">
+            <span class="sim-res-label">📁 แปลนสีทองที่ต้องใช้ทั้งหมด (Gold Blueprints):</span>
+            <span id="sim-res-gold" class="sim-res-val highlight">0 ใบ</span>
+          </div>
+          <div class="sim-res-row">
+            <span class="sim-res-label">📂 แปลนสีเงินที่ต้องใช้โดยประมาณ (Silver Blueprints):</span>
+            <span id="sim-res-silver" class="sim-res-val">0 ใบ</span>
+          </div>
+          <div class="sim-res-row">
+            <span class="sim-res-label">💰 งบประมาณค่าปลดเพดานรวม (Total Zoll):</span>
+            <span id="sim-res-zoll" class="sim-res-val highlight">0 Zoll</span>
+          </div>
+          <div class="sim-res-row">
+            <span class="sim-res-label">💾 ประมาณการแผ่น XP Memory ที่ต้องใช้ฟาร์มเลเวล:</span>
+            <span id="sim-res-xp" class="sim-res-val">0 แผ่น</span>
+          </div>
+        </div>
+      </div>
+      <div class="sim-hint">
+        *ระบบคำนวณตามจริงจากเพดานเลเวลปัจจุบันและเลเวลปัจจุบันที่คุณระบุ: กลุ่ม 1 (F/A-18C, F-4E, Su-25SM ฯลฯ) คำนวณถึงเพดานสูงสุด Lv.25, ส่วนกลุ่ม 2-3 คำนวณถึงเพดานสูงสุด Lv.20
+      </div>
+    </section>
 
     <section class="toolbar" aria-label="ตัวกรองและจัดการข้อมูล">
       <div class="filters-group" id="filters-area">
@@ -1352,6 +1589,23 @@
       }
     }
 
+    const NUM_FMT = new Intl.NumberFormat("en-US");
+    const TH_COLLATOR = new Intl.Collator("th");
+
+    function formatNum(val) {
+      return NUM_FMT.format(Number(val || 0));
+    }
+
+    function debounce(fn, delay) {
+      let timer = null;
+      return function (...args) {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+      };
+    }
+
+    const saveStateDebounced = debounce(saveState, 200);
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -1368,7 +1622,7 @@
       return "status-owned";
     }
 
-    function matchesAircraftFilter(ac) {
+    function matchesAircraftFilter(ac, q) {
       if (state.roleFilter !== "ALL" && ac.role !== state.roleFilter) return false;
 
       const combinedStatus = `${ac.statusShort} ${ac.note1} ${ac.note3}`;
@@ -1378,8 +1632,7 @@
       if (state.statusFilter === "OWNED" && ac.statusShort.includes("ยังไม่ได้ซื้อ")) return false;
       if (state.statusFilter === "UNOWNED" && !ac.statusShort.includes("ยังไม่ได้ซื้อ")) return false;
 
-      if (state.search.trim() !== "") {
-        const q = state.search.trim().toLowerCase();
+      if (q !== "") {
         const hay = `${ac.id} ${ac.code} ${ac.name} ${ac.role} ${ac.spw1} ${ac.spw2} ${ac.spw3} ${ac.statusShort} ${ac.note1} ${ac.note3}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -1396,7 +1649,7 @@
         if (typeof va === "number" && typeof vb === "number") {
           return (va - vb) * dir;
         }
-        return String(va ?? "").localeCompare(String(vb ?? ""), "th") * dir;
+        return TH_COLLATOR.compare(String(va ?? ""), String(vb ?? "")) * dir;
       });
       return copy;
     }
@@ -1407,7 +1660,8 @@
     }
 
     function renderSheet1() {
-      const filtered = getSortedAircraft(state.aircraft.filter(matchesAircraftFilter));
+      const q = state.search.trim().toLowerCase();
+      const filtered = getSortedAircraft(state.aircraft.filter(ac => matchesAircraftFilter(ac, q)));
       if (filtered.length === 0) {
         return `<div class="empty-state">ไม่พบข้อมูลเครื่องบินที่ตรงกับตัวกรอง</div>`;
       }
@@ -1419,19 +1673,19 @@
           <tr class="row-clickable" data-edit-ac="${ac.id}" title="คลิกเพื่อแก้ไขข้อมูล ${escapeHtml(ac.name)}">
             <td class="num">${ac.id}</td>
             <td>
-              <a href="${onlineUrl}" target="_blank" rel="noopener" class="link-chip" onclick="event.stopPropagation();">
+              <a href="${onlineUrl}" target="_blank" rel="noopener" class="link-chip">
                 ${escapeHtml(ac.code)} ↗
               </a>
             </td>
             <td>
-              <a href="${hangarUrl}" target="_blank" rel="noopener" style="font-weight:700;" onclick="event.stopPropagation();">
+              <a href="${hangarUrl}" target="_blank" rel="noopener" style="font-weight:700;">
                 ${escapeHtml(ac.name)} 🛠️
               </a>
             </td>
             <td><span class="badge role-${escapeHtml(ac.role)}">${escapeHtml(ac.role)}</span></td>
             <td>${escapeHtml(ac.tier1)}</td>
-            <td class="num">${ac.goldTo20.toLocaleString()}</td>
-            <td class="num">${ac.xpTo20.toLocaleString()}</td>
+            <td class="num">${formatNum(ac.goldTo20)}</td>
+            <td class="num">${formatNum(ac.xpTo20)}</td>
             <td style="white-space:nowrap; font-weight:600;">${escapeHtml(ac.parts)}</td>
             <td><span class="spw-tag">${escapeHtml(ac.spw1)}</span></td>
             <td><span class="spw-tag">${escapeHtml(ac.spw2)}</span></td>
@@ -1466,6 +1720,7 @@
 
     function renderSheet2() {
       const q = state.search.trim().toLowerCase();
+      const totalRows = state.plan.length;
       const filtered = state.plan.map((item, idx) => ({ ...item, _idx: idx })).filter(item => {
         if (!q) return true;
         const hay = `${item.cat} ${item.aircraft} ${item.role} ${item.tier} ${item.target} ${item.step} ${item.note}`.toLowerCase();
@@ -1478,6 +1733,10 @@
 
       let rowsHtml = filtered.map(item => `
         <tr class="row-clickable" data-edit-plan="${item._idx}" title="คลิกเพื่อแก้ไขแถวแผนอัปเกรดนี้">
+          <td style="white-space:nowrap;">
+            <button type="button" class="btn-move" data-move-idx="${item._idx}" data-move-dir="-1" ${item._idx === 0 ? "disabled" : ""} title="เลื่อนขึ้น">▲</button>
+            <button type="button" class="btn-move" data-move-idx="${item._idx}" data-move-dir="1" ${item._idx === totalRows - 1 ? "disabled" : ""} title="เลื่อนลง">▼</button>
+          </td>
           <td style="font-weight:700; color:#f8fafc; white-space:nowrap;">${escapeHtml(item.cat)}</td>
           <td class="num">${escapeHtml(item.order)}</td>
           <td style="font-weight:700; color:var(--brand); min-width:220px;">${escapeHtml(item.aircraft)}</td>
@@ -1485,10 +1744,10 @@
           <td>${escapeHtml(item.tier)}</td>
           <td style="color:#fde68a; font-weight:600;">${escapeHtml(item.target)}</td>
           <td>${escapeHtml(item.step)}</td>
-          <td class="num" style="font-weight:700; color:#fbbf24;">${Number(item.gold || 0).toLocaleString()}</td>
-          <td class="num">${Number(item.silver || 0).toLocaleString()}</td>
-          <td class="num">${Number(item.zoll || 0).toLocaleString()}</td>
-          <td class="num">${Number(item.totalZoll || 0).toLocaleString()}</td>
+          <td class="num" style="font-weight:700; color:#fbbf24;">${formatNum(item.gold)}</td>
+          <td class="num">${formatNum(item.silver)}</td>
+          <td class="num">${formatNum(item.zoll)}</td>
+          <td class="num">${formatNum(item.totalZoll)}</td>
           <td class="note-text">${escapeHtml(item.note)}</td>
         </tr>
       `).join("");
@@ -1497,6 +1756,7 @@
         <table>
           <thead>
             <tr>
+              <th style="width: 80px;">จัดการคิว</th>
               <th>หมวดหมู่ / ลำดับคิว</th>
               <th class="num">คิว</th>
               <th>เครื่องบิน / รายการ</th>
@@ -1517,7 +1777,8 @@
     }
 
     function renderSheet3() {
-      const filtered = getSortedAircraft(state.aircraft.filter(matchesAircraftFilter));
+      const q = state.search.trim().toLowerCase();
+      const filtered = getSortedAircraft(state.aircraft.filter(ac => matchesAircraftFilter(ac, q)));
       if (filtered.length === 0) {
         return `<div class="empty-state">ไม่พบข้อมูลเครื่องบินที่ตรงกับตัวกรอง</div>`;
       }
@@ -1529,12 +1790,12 @@
           <tr class="row-clickable" data-edit-ac="${ac.id}" title="คลิกเพื่อแก้ไขข้อมูล ${escapeHtml(ac.name)}">
             <td class="num">${ac.id}</td>
             <td>
-              <a href="${onlineUrl}" target="_blank" rel="noopener" class="link-chip" onclick="event.stopPropagation();">
+              <a href="${onlineUrl}" target="_blank" rel="noopener" class="link-chip">
                 ${escapeHtml(ac.code)} ↗
               </a>
             </td>
             <td>
-              <a href="${hangarUrl}" target="_blank" rel="noopener" style="font-weight:700;" onclick="event.stopPropagation();">
+              <a href="${hangarUrl}" target="_blank" rel="noopener" style="font-weight:700;">
                 ${escapeHtml(ac.name)} 🛠️
               </a>
             </td>
@@ -1621,9 +1882,10 @@
       });
     });
 
+    const renderDebounced = debounce(render, 60);
     document.getElementById("search-input").addEventListener("input", e => {
       state.search = e.target.value;
-      render();
+      renderDebounced();
     });
 
     document.getElementById("role-filter").addEventListener("change", e => {
@@ -1641,11 +1903,24 @@
         state.resources.zoll = document.getElementById("res-zoll").value;
         state.resources.gold = document.getElementById("res-gold").value;
         state.resources.xp = document.getElementById("res-xp").value;
-        saveState();
+        saveStateDebounced();
       });
     });
 
     document.getElementById("table-container").addEventListener("click", e => {
+      if (e.target.closest("a")) {
+        return;
+      }
+
+      const moveBtn = e.target.closest("button[data-move-idx]");
+      if (moveBtn) {
+        e.stopPropagation();
+        const idx = Number(moveBtn.getAttribute("data-move-idx"));
+        const dir = Number(moveBtn.getAttribute("data-move-dir"));
+        movePlanRow(idx, dir);
+        return;
+      }
+
       const sortTh = e.target.closest("th.sortable");
       if (sortTh) {
         const col = sortTh.getAttribute("data-sort");
@@ -1670,6 +1945,20 @@
       if (planRow) {
         const idx = Number(planRow.getAttribute("data-edit-plan"));
         openEditPlanModal(idx);
+      }
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+      backdrop.addEventListener("click", e => {
+        if (e.target === backdrop) {
+          backdrop.classList.remove("open");
+        }
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
       }
     });
 
@@ -1713,11 +2002,67 @@
       closeAircraftModal();
     });
 
+    function parseQueueOrder(val) {
+      const s = String(val ?? "").trim();
+      if (s === "" || s === "-") return null;
+      const num = Number(s);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function syncCategoryQueuePrefix(cat, orderStr) {
+      const num = parseQueueOrder(orderStr);
+      if (num === null) return cat;
+      return String(cat ?? "").replace(/^คิวที่\s*\d+(\.\d+)?/, `คิวที่ ${orderStr.trim()}`);
+    }
+
+    function sortPlanByQueue() {
+      const indexed = state.plan.map((item, idx) => ({
+        item,
+        idx,
+        qNum: parseQueueOrder(item.order)
+      }));
+
+      // Keep non-numeric rows (like "-" header or summary rows) anchored at their relative positions
+      // while sorting all numeric queue rows in ascending order (with stable tie-breaking for duplicate queue numbers).
+      const numericPositions = [];
+      const numericEntries = [];
+      indexed.forEach((entry, pos) => {
+        if (entry.qNum !== null) {
+          numericPositions.push(pos);
+          numericEntries.push(entry);
+        }
+      });
+
+      numericEntries.sort((a, b) => {
+        if (a.qNum !== b.qNum) return a.qNum - b.qNum;
+        return a.idx - b.idx;
+      });
+
+      numericPositions.forEach((pos, i) => {
+        indexed[pos] = numericEntries[i];
+      });
+
+      state.plan = indexed.map(x => x.item);
+    }
+
+    function movePlanRow(idx, direction) {
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= state.plan.length) return;
+      
+      // Swap items
+      const temp = state.plan[idx];
+      state.plan[idx] = state.plan[targetIdx];
+      state.plan[targetIdx] = temp;
+      
+      saveState();
+      render();
+    }
+
     // Plan Edit Modal
     function openEditPlanModal(idx) {
       const isNew = idx === -1;
       const item = isNew ? {
-        cat: "คิวใหม่", order: "-", aircraft: "", role: "", tier: "",
+        cat: "คิวใหม่", order: "1", aircraft: "", role: "", tier: "",
         target: "", step: "", gold: 0, silver: 0, zoll: 0, totalZoll: 0, note: ""
       } : state.plan[idx];
       if (!item) return;
@@ -1739,6 +2084,12 @@
       document.getElementById("edit-plan-modal").classList.add("open");
     }
 
+    document.getElementById("plan-order").addEventListener("input", e => {
+      const newOrder = e.target.value;
+      const catInput = document.getElementById("plan-cat");
+      catInput.value = syncCategoryQueuePrefix(catInput.value, newOrder);
+    });
+
     function closePlanModal() {
       document.getElementById("edit-plan-modal").classList.remove("open");
     }
@@ -1749,9 +2100,11 @@
     document.getElementById("plan-form").addEventListener("submit", e => {
       e.preventDefault();
       const idx = Number(document.getElementById("plan-index").value);
+      const orderVal = document.getElementById("plan-order").value.trim() || "-";
+      const catVal = syncCategoryQueuePrefix(document.getElementById("plan-cat").value, orderVal);
       const updated = {
-        cat: document.getElementById("plan-cat").value,
-        order: document.getElementById("plan-order").value,
+        cat: catVal,
+        order: orderVal,
         aircraft: document.getElementById("plan-aircraft").value,
         role: document.getElementById("plan-role").value,
         tier: document.getElementById("plan-tier").value,
@@ -1764,10 +2117,17 @@
         note: document.getElementById("plan-note").value
       };
       if (idx === -1) {
-        state.plan.push(updated);
+        // Insert new numeric queue items among the queue block so they sort cleanly
+        const lastNumericIdx = state.plan.reduce((acc, cur, i) => parseQueueOrder(cur.order) !== null ? i : acc, -1);
+        if (parseQueueOrder(updated.order) !== null && lastNumericIdx !== -1) {
+          state.plan.splice(lastNumericIdx + 1, 0, updated);
+        } else {
+          state.plan.push(updated);
+        }
       } else if (state.plan[idx]) {
         state.plan[idx] = updated;
       }
+      sortPlanByQueue();
       saveState();
       render();
       closePlanModal();
@@ -1835,6 +2195,223 @@
 
     loadState();
     render();
+
+    // Upgrade Cost Simulator Logic
+    const GROUP1_CODES = new Set(["a06e", "e06b", "f04e", "f14a", "f14d", "f18c", "m21b", "su25"]);
+    const simState = {
+      roleFilter: "ALL",
+      selected: new Set(),
+      overrides: {} // code -> { level, cap }
+    };
+
+    function parseDefaultLevelAndCap(ac) {
+      const isGroup1 = GROUP1_CODES.has(ac.code);
+      const maxCap = isGroup1 ? 25 : 20;
+      const text = `${ac.statusShort} ${ac.note1}`;
+      const pairMatch = text.match(/Lv\.\s*(\d+)\s*\/\s*(\d+)/i);
+      if (pairMatch) {
+        return {
+          level: Math.min(maxCap, Math.max(1, parseInt(pairMatch[1], 10))),
+          cap: Math.min(maxCap, Math.max(5, parseInt(pairMatch[2], 10))),
+          maxCap
+        };
+      }
+      if (ac.statusShort.includes("ยังไม่ได้ซื้อ")) {
+        return { level: 1, cap: 5, maxCap };
+      }
+      return { level: 1, cap: 10, maxCap };
+    }
+
+    function getSimAircraftState(ac) {
+      const defaults = parseDefaultLevelAndCap(ac);
+      const ov = simState.overrides[ac.code];
+      return {
+        level: ov && Number.isFinite(ov.level) ? ov.level : defaults.level,
+        cap: ov && Number.isFinite(ov.cap) ? ov.cap : defaults.cap,
+        maxCap: defaults.maxCap
+      };
+    }
+
+    function populateSimulatorOptions() {
+      const listEl = document.getElementById("sim-aircraft-list");
+      if (!listEl) return;
+
+      const roleFilter = simState.roleFilter;
+      const itemsHtml = state.aircraft.filter(ac => {
+        if (roleFilter !== "ALL" && ac.role !== roleFilter) return false;
+        const { level, cap, maxCap } = getSimAircraftState(ac);
+        const isChecked = simState.selected.has(ac.code);
+        return isChecked || level < maxCap || cap < maxCap;
+      }).map(ac => {
+        const { level, cap, maxCap } = getSimAircraftState(ac);
+        const isChecked = simState.selected.has(ac.code);
+        const caps = maxCap === 25 ? [5, 10, 15, 20, 25] : [5, 10, 15, 20];
+        const capOptions = caps.map(c => `<option value="${c}" ${c === cap ? "selected" : ""}>/${c}</option>`).join("");
+
+        return `
+          <div class="sim-item ${isChecked ? "checked" : ""}" data-sim-code="${escapeHtml(ac.code)}">
+            <label class="sim-item-left">
+              <input type="checkbox" class="sim-check" data-code="${escapeHtml(ac.code)}" ${isChecked ? "checked" : ""}>
+              <span class="badge role-${escapeHtml(ac.role)}">${escapeHtml(ac.role)}</span>
+              <span style="font-weight:700;">${escapeHtml(ac.name)}</span>
+              <span style="color:var(--muted); font-size:12px;">(${escapeHtml(ac.code)})</span>
+            </label>
+            <div class="sim-item-inputs">
+              <span>Lv.ปัจจุบัน:</span>
+              <input type="number" min="1" max="${maxCap}" value="${level}" class="sim-num-input" data-sim-lvl="${escapeHtml(ac.code)}" aria-label="เลเวลปัจจุบันของ ${escapeHtml(ac.name)}">
+              <span>เพดานปัจจุบัน:</span>
+              <select class="sim-cap-select" data-sim-cap="${escapeHtml(ac.code)}" aria-label="เพดานเลเวลปัจจุบันของ ${escapeHtml(ac.name)}">
+                ${capOptions}
+              </select>
+              <span style="font-size:11px; color:var(--brand);">→ Max ${maxCap}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.innerHTML = itemsHtml || `<div class="empty-state" style="padding:16px;">ไม่มีเครื่องบินที่ต้องอัปเกรดในคลาสนี้</div>`;
+      calculateSimulatorCosts();
+    }
+
+    function calculateSimulatorCosts() {
+      let totalGold = 0;
+      let totalSilver = 0;
+      let totalZoll = 0;
+      let totalXpNeeded = 0;
+      let selectedCount = 0;
+
+      simState.selected.forEach(code => {
+        const ac = state.aircraft.find(x => x.code === code);
+        if (!ac) return;
+        selectedCount++;
+
+        const isGroup1 = GROUP1_CODES.has(ac.code);
+        const { level: currentLevel, cap: currentCap, maxCap } = getSimAircraftState(ac);
+
+        const tierText = ac.tier1 || "";
+        const isGroup2 = tierText.includes("กลุ่ม 2");
+
+        let goldNeeded = 0;
+        let silverNeeded = 0;
+        let zollNeeded = 0;
+        let xpNeeded = 0;
+
+        // 1) Limit Break costs (based on currentCap -> maxCap)
+        if (isGroup1) {
+          if (currentCap < 10) { zollNeeded += 10000; silverNeeded += 10; }
+          if (currentCap < 15) { zollNeeded += 15000; silverNeeded += 15; }
+          if (currentCap < 20) { goldNeeded += 10; silverNeeded += 30; zollNeeded += 30000; }
+          if (currentCap < 25) { goldNeeded += 20; silverNeeded += 45; zollNeeded += 60000; }
+        } else if (isGroup2) {
+          if (currentCap < 10) { zollNeeded += 15000; silverNeeded += 15; }
+          if (currentCap < 15) { goldNeeded += 10; silverNeeded += 30; zollNeeded += 30000; }
+          if (currentCap < 20) { goldNeeded += 20; silverNeeded += 60; zollNeeded += 60000; }
+        } else {
+          if (currentCap < 10) { goldNeeded += 10; silverNeeded += 15; zollNeeded += 15000; }
+          if (currentCap < 15) { goldNeeded += 20; silverNeeded += 45; zollNeeded += 45000; }
+          if (currentCap < 20) { goldNeeded += 30; silverNeeded += 90; zollNeeded += 90000; }
+        }
+
+        // 2) Remaining XP needed (based on currentLevel -> maxCap)
+        const baseXpTo20 = Number(ac.xpTo20 || 11250);
+        if (currentLevel < 20) {
+          const ratioRemainingTo20 = Math.max(0, (20 - currentLevel) / 19);
+          xpNeeded += Math.round(baseXpTo20 * ratioRemainingTo20);
+        }
+        if (maxCap === 25 && currentLevel < 25) {
+          const lvStart = Math.max(20, currentLevel);
+          xpNeeded += (25 - lvStart) * 3000;
+        }
+
+        totalGold += goldNeeded;
+        totalSilver += silverNeeded;
+        totalZoll += zollNeeded;
+        totalXpNeeded += xpNeeded;
+      });
+
+      const xpMemoriesNeeded = Math.ceil(totalXpNeeded / 200);
+
+      document.getElementById("sim-res-count").textContent = `${selectedCount} ลำ`;
+      document.getElementById("sim-res-gold").textContent = `${formatNum(totalGold)} ใบ`;
+      document.getElementById("sim-res-silver").textContent = `${formatNum(totalSilver)} ใบ`;
+      document.getElementById("sim-res-zoll").textContent = `${formatNum(totalZoll)} Zoll`;
+      document.getElementById("sim-res-xp").textContent = `${formatNum(xpMemoriesNeeded)} แผ่น (${formatNum(totalXpNeeded)} XP)`;
+    }
+
+    document.getElementById("sim-role-filter").addEventListener("change", e => {
+      simState.roleFilter = e.target.value;
+      populateSimulatorOptions();
+    });
+
+    document.getElementById("sim-aircraft-list").addEventListener("change", e => {
+      const checkEl = e.target.closest("input.sim-check");
+      if (checkEl) {
+        const code = checkEl.getAttribute("data-code");
+        if (checkEl.checked) {
+          simState.selected.add(code);
+        } else {
+          simState.selected.delete(code);
+        }
+        const row = checkEl.closest(".sim-item");
+        if (row) row.classList.toggle("checked", checkEl.checked);
+        calculateSimulatorCosts();
+        return;
+      }
+
+      const lvlInput = e.target.closest("input[data-sim-lvl]");
+      if (lvlInput) {
+        const code = lvlInput.getAttribute("data-sim-lvl");
+        const ac = state.aircraft.find(x => x.code === code);
+        if (!ac) return;
+        const cur = getSimAircraftState(ac);
+        let newLvl = parseInt(lvlInput.value, 10);
+        if (!Number.isFinite(newLvl)) newLvl = cur.level;
+        newLvl = Math.min(cur.maxCap, Math.max(1, newLvl));
+        lvlInput.value = newLvl;
+        const newCap = Math.max(cur.cap, newLvl <= 5 ? 5 : newLvl <= 10 ? 10 : newLvl <= 15 ? 15 : newLvl <= 20 ? 20 : 25);
+        simState.overrides[code] = { level: newLvl, cap: newCap };
+        const capSelect = document.querySelector(`select[data-sim-cap="${code}"]`);
+        if (capSelect) capSelect.value = String(newCap);
+        simState.selected.add(code);
+        const chk = document.querySelector(`input.sim-check[data-code="${code}"]`);
+        if (chk) {
+          chk.checked = true;
+          const row = chk.closest(".sim-item");
+          if (row) row.classList.add("checked");
+        }
+        calculateSimulatorCosts();
+        return;
+      }
+
+      const capSelect = e.target.closest("select[data-sim-cap]");
+      if (capSelect) {
+        const code = capSelect.getAttribute("data-sim-cap");
+        const ac = state.aircraft.find(x => x.code === code);
+        if (!ac) return;
+        const cur = getSimAircraftState(ac);
+        const newCap = parseInt(capSelect.value, 10) || cur.cap;
+        const newLvl = Math.min(cur.level, newCap);
+        simState.overrides[code] = { level: newLvl, cap: newCap };
+        const lvlEl = document.querySelector(`input[data-sim-lvl="${code}"]`);
+        if (lvlEl) lvlEl.value = newLvl;
+        simState.selected.add(code);
+        const chk = document.querySelector(`input.sim-check[data-code="${code}"]`);
+        if (chk) {
+          chk.checked = true;
+          const row = chk.closest(".sim-item");
+          if (row) row.classList.add("checked");
+        }
+        calculateSimulatorCosts();
+      }
+    });
+
+    const originalRender = render;
+    render = function() {
+      originalRender();
+      populateSimulatorOptions();
+    };
+
+    populateSimulatorOptions();
   </script>
 </body>
 </html>
