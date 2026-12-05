@@ -747,7 +747,11 @@
         </select>
       </div>
       <div class="toolbar-actions">
-        <button type="button" class="btn" id="btn-add-plan" style="display:none;">+ เพิ่มรายการแผนอัปเกรด</button>
+        <button type="button" class="btn btn-primary" id="btn-add-aircraft">+ เพิ่มเครื่องบินใหม่เข้าฐานข้อมูล</button>
+        <button type="button" class="btn btn-primary" id="btn-add-plan" style="display:none;">+ เพิ่มรายการแผนอัปเกรด</button>
+        <button type="button" class="btn" id="btn-export-json">⬇️ Export JSON</button>
+        <button type="button" class="btn" id="btn-import-file">⬆️ Import JSON</button>
+        <input type="file" id="json-file-input" accept=".json,application/json" style="display:none;">
         <button type="button" class="btn" id="btn-backup">📦 สำรอง / นำเข้า JSON (สำหรับ GitHub)</button>
         <button type="button" class="btn" id="btn-reset">↺ คืนค่าเริ่มต้นล่าสุด</button>
       </div>
@@ -833,9 +837,9 @@
     </div>
   </main>
 
-  <!-- Modal แก้ไขข้อมูลเครื่องบิน (Sheet 1 & Sheet 3) -->
+  <!-- Modal เพิ่ม / แก้ไขข้อมูลเครื่องบินครบทุกช่อง (Sheet 1, Inventory, Sheet 3) -->
   <div class="modal-backdrop" id="edit-aircraft-modal" role="dialog" aria-modal="true" aria-labelledby="edit-aircraft-title">
-    <div class="modal">
+    <div class="modal" style="max-width: 860px;">
       <div class="modal-header">
         <h2 class="modal-title" id="edit-aircraft-title">แก้ไขข้อมูลเครื่องบิน</h2>
         <button type="button" class="btn" id="close-aircraft-modal">ปิด</button>
@@ -844,37 +848,153 @@
         <input type="hidden" id="ac-id">
         <div class="form-grid">
           <div class="form-field">
-            <label for="ac-status">สถานะในคลังจริง (แสดงในตาราง 3)</label>
-            <input type="text" id="ac-status" required>
+            <label for="ac-code">รหัสแฟ้ม (#online / hangar เช่น su30sm_mhy)</label>
+            <input type="text" id="ac-code" placeholder="เช่น su30sm_mhy, su37_y13" required>
+          </div>
+          <div class="form-field">
+            <label for="ac-name">ชื่อเครื่องบินในเกม</label>
+            <input type="text" id="ac-name" placeholder="เช่น Su-30SM -MIHALY-" required>
+          </div>
+          <div class="form-field">
+            <label for="ac-role">คลาส (Role)</label>
+            <select id="ac-role">
+              <option value="Fighter">Fighter</option>
+              <option value="Multirole">Multirole</option>
+              <option value="Attacker">Attacker</option>
+              <option value="EW">EW</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="ac-tier-select">กลุ่มราคามาตรฐาน (ตั้งค่าอัตโนมัติหรือกรอกเองได้)</label>
+            <select id="ac-tier-select">
+              <option value="T1">กลุ่ม 1 (Tier 1: 10 ทอง / 7,500 XP)</option>
+              <option value="T2">กลุ่ม 2 (Tier 2: 30 ทอง / 11,250 XP)</option>
+              <option value="T3" selected>กลุ่ม 3 (Tier 3: 60 ทอง / 15,000 XP)</option>
+              <option value="CUSTOM">กำหนดเอง (Custom)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="ac-tier1">ข้อความกลุ่มราคา (แสดงในหน้า 1)</label>
+            <input type="text" id="ac-tier1" required>
+          </div>
+          <div class="form-field">
+            <label for="ac-tier3">ข้อความกลุ่มราคาสั้น (แสดงในหน้า 2 & 5)</label>
+            <input type="text" id="ac-tier3" required>
+          </div>
+          <div class="form-field">
+            <label for="ac-gold20">แปลนทองรวมถึง Lv.20</label>
+            <input type="number" step="any" id="ac-gold20" required>
+          </div>
+          <div class="form-field">
+            <label for="ac-xp20">XP รวมถึง Lv.20</label>
+            <input type="number" step="any" id="ac-xp20" required>
           </div>
           <div class="form-field">
             <label for="ac-parts">ช่องพาร์ท (Body / Arms / Misc)</label>
-            <input type="text" id="ac-parts" required>
+            <input type="text" id="ac-parts" placeholder="เช่น 2 / 4 / 1" required>
           </div>
           <div class="form-field">
-            <label for="ac-spw1">SPW 1 (Lv.1)</label>
-            <input type="text" id="ac-spw1">
+            <label for="ac-maxcap">เพดานเลเวลสูงสุด (Max Cap)</label>
+            <select id="ac-maxcap">
+              <option value="20">Lv.20</option>
+              <option value="25">Lv.25 (ขยายเพดาน)</option>
+            </select>
           </div>
           <div class="form-field">
-            <label for="ac-spw2">SPW 2 (LB 1 / LB 2)</label>
-            <input type="text" id="ac-spw2">
+            <label for="ac-owned">สถานะการมีในคลัง (ซิงก์หน้า 2 & 4)</label>
+            <select id="ac-owned">
+              <option value="true">มีในคลังแล้ว</option>
+              <option value="false">ยังไม่ได้ซื้อ</option>
+            </select>
           </div>
           <div class="form-field">
-            <label for="ac-spw3">SPW 3 (LB 3: Lv.20)</label>
-            <input type="text" id="ac-spw3">
+            <label for="ac-level">เลเวลปัจจุบัน / เพดานปัจจุบัน / แปลนเงินที่มี</label>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" min="1" max="25" id="ac-level" style="width:68px;" title="เลเวลปัจจุบัน" required>
+              <span>/</span>
+              <select id="ac-cap" style="width:78px;" title="เพดานปัจจุบัน">
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="15">15</option>
+                <option value="20">20</option>
+                <option value="25">25</option>
+              </select>
+              <input type="number" min="0" max="999" id="ac-silver-owned" style="width:78px;" placeholder="เงิน" title="แปลนสีเงินที่มี (ใบ)">
+            </div>
+          </div>
+          <div class="form-field full">
+            <label for="ac-status">ข้อความสถานะในคลังจริง (แสดงในตาราง 5)</label>
+            <input type="text" id="ac-status" required>
+          </div>
+          <div class="form-field">
+            <label for="ac-spw1">SPW 1 (Lv.1 - ตาราง 1)</label>
+            <input type="text" id="ac-spw1" placeholder="เช่น 8AAM">
+          </div>
+          <div class="form-field">
+            <label for="ac-spw2">SPW 2 (LB 1 / LB 2 - ตาราง 1)</label>
+            <input type="text" id="ac-spw2" placeholder="เช่น HPAA">
+          </div>
+          <div class="form-field">
+            <label for="ac-spw3">SPW 3 (LB 3: Lv.20 - ตาราง 1)</label>
+            <input type="text" id="ac-spw3" placeholder="เช่น LASM">
+          </div>
+          <div class="form-field">
+            <label for="ac-mult-air">ตัวคูณยิงฟ้า (%) / MSL ฟ้า</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" step="any" id="ac-mult-air" style="width:50%;" placeholder="ยิงฟ้า %">
+              <input type="number" step="any" id="ac-msl-air" style="width:50%;" placeholder="MSL ฟ้า">
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="ac-mult-gnd">ตัวคูณยิงพื้น (%) / MSL พื้น</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" step="any" id="ac-mult-gnd" style="width:50%;" placeholder="ยิงพื้น %">
+              <input type="number" step="any" id="ac-msl-gnd" style="width:50%;" placeholder="MSL พื้น">
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="ac-mult-ship">ตัวคูณยิงเรือ (%) / MSL เรือ</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" step="any" id="ac-mult-ship" style="width:50%;" placeholder="ยิงเรือ %">
+              <input type="number" step="any" id="ac-msl-ship" style="width:50%;" placeholder="MSL เรือ">
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="ac-spw1-full">ชื่อเต็ม SPW 1 (ตาราง 5)</label>
+            <input type="text" id="ac-spw1-full" placeholder="เช่น 8AAM (เฉพาะอากาศ)">
+          </div>
+          <div class="form-field">
+            <label for="ac-spw1-dmg">ดาเมจจริง SPW 1 (ตาราง 5)</label>
+            <input type="text" id="ac-spw1-dmg" placeholder="เช่น ฟ้า 75.0 ต่อลูก (ล็อก 8 เป้า)">
+          </div>
+          <div class="form-field">
+            <label for="ac-spw2-full">ชื่อเต็ม SPW 2 (ตาราง 5)</label>
+            <input type="text" id="ac-spw2-full" placeholder="เช่น HPAA (เฉพาะอากาศ)">
+          </div>
+          <div class="form-field">
+            <label for="ac-spw2-dmg">ดาเมจจริง SPW 2 (ตาราง 5)</label>
+            <input type="text" id="ac-spw2-dmg" placeholder="เช่น ฟ้า 180.0">
+          </div>
+          <div class="form-field">
+            <label for="ac-spw3-full">ชื่อเต็ม SPW 3 (ตาราง 5)</label>
+            <input type="text" id="ac-spw3-full" placeholder="เช่น LASM (ปลด Lv.20)">
+          </div>
+          <div class="form-field">
+            <label for="ac-spw3-dmg">ดาเมจจริง SPW 3 (ตาราง 5)</label>
+            <input type="text" id="ac-spw3-dmg" placeholder="เช่น พื้น 78.75 / เรือ 60.0">
           </div>
           <div class="form-field full">
             <label for="ac-note1">สถานะในคลังของคุณ & จุดเด่นโหมด Online (ตารางที่ 1)</label>
             <textarea id="ac-note1"></textarea>
           </div>
           <div class="form-field full">
-            <label for="ac-note3">Abilities เด่น & คอมโบอาวุธแนะนำ (ตารางที่ 3)</label>
+            <label for="ac-note3">Abilities เด่น & คอมโบอาวุธแนะนำ (ตารางที่ 5)</label>
             <textarea id="ac-note3"></textarea>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn" id="cancel-aircraft-btn">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary">บันทึกการเปลี่ยนแปลง</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูลเครื่องบิน</button>
         </div>
       </form>
     </div>
@@ -1591,9 +1711,9 @@
 
     function deriveInventoryFields(ac) {
       const isGroup1 = GROUP1_CODES.has(ac.code);
-      const maxCap = isGroup1 ? 25 : 20;
+      const maxCap = Number(ac.maxCap) === 25 ? 25 : (isGroup1 ? 25 : 20);
       const text = `${ac.statusShort || ""} ${ac.note1 || ""}`;
-      const owned = Number.isFinite(ac.owned) ? Boolean(ac.owned) : !String(ac.statusShort || "").includes("ยังไม่ได้ซื้อ");
+      const owned = typeof ac.owned === "boolean" ? ac.owned : !String(ac.statusShort || "").includes("ยังไม่ได้ซื้อ");
       let level = Number(ac.level);
       let cap = Number(ac.cap);
       if (!Number.isFinite(level) || !Number.isFinite(cap)) {
@@ -1630,7 +1750,7 @@
     }
 
     function syncAircraftStatusText(ac) {
-      const maxCap = GROUP1_CODES.has(ac.code) ? 25 : 20;
+      const maxCap = Number(ac.maxCap) === 25 ? 25 : (GROUP1_CODES.has(ac.code) ? 25 : 20);
       ac.maxCap = maxCap;
       if (!ac.owned) {
         ac.statusShort = "ยังไม่ได้ซื้อ";
@@ -1677,7 +1797,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.aircraft) && parsed.aircraft.length === 34) {
+          if (Array.isArray(parsed.aircraft) && parsed.aircraft.length >= 1) {
             state.aircraft = normalizeAircraftList(parsed.aircraft);
           }
           if (Array.isArray(parsed.plan)) {
@@ -1974,6 +2094,7 @@
         return `<div class="empty-state">ไม่พบข้อมูลเครื่องบินที่ตรงกับตัวกรอง</div>`;
       }
 
+      const totalCount = state.aircraft.length;
       const ownedCount = state.aircraft.filter(ac => ac.owned).length;
       const maxedCount = state.aircraft.filter(ac => ac.owned && ac.level >= ac.maxCap && ac.cap >= ac.maxCap).length;
 
@@ -2013,7 +2134,7 @@
 
       return `
         <div style="padding:10px 14px; background:#132138; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:13px;">
-          <span>📊 <strong>สรุปคลังเครื่องบินปัจจุบัน:</strong> มีในคลัง <strong>${ownedCount} / 34 ลำ</strong> • ตันเพดานสูงสุดแล้ว (การันตีดรอป XP 100%): <strong style="color:#34d399;">${maxedCount} ลำ</strong></span>
+          <span>📊 <strong>สรุปคลังเครื่องบินปัจจุบัน:</strong> มีในคลัง <strong>${ownedCount} / ${totalCount} ลำ</strong> • ตันเพดานสูงสุดแล้ว (การันตีดรอป XP 100%): <strong style="color:#34d399;">${maxedCount} ลำ</strong></span>
           <span style="color:var(--muted);">*แก้ไขข้อมูลในตารางนี้แล้วจะซิงก์ไปยัง "1. ฐานข้อมูล", "4. เครื่องคำนวณ" และ "5. เทียบดาเมจจริง" อัตโนมัติ</span>
         </div>
         <table>
@@ -2209,19 +2330,107 @@
       }
     });
 
-    // Aircraft Edit Modal
+    // Aircraft Add / Edit Modal (Full Fields)
+    function applyTierPreset(tierVal) {
+      if (tierVal === "T1") {
+        document.getElementById("ac-tier1").value = "กลุ่ม 1 (Tier 1: 0/0/10 ทอง)";
+        document.getElementById("ac-tier3").value = "กลุ่ม 1 (10 ทอง)";
+        document.getElementById("ac-gold20").value = 10;
+        document.getElementById("ac-xp20").value = 7500;
+      } else if (tierVal === "T2") {
+        document.getElementById("ac-tier1").value = "กลุ่ม 2 (Tier 2: 0/10/20 ทอง)";
+        document.getElementById("ac-tier3").value = "กลุ่ม 2 (30 ทอง)";
+        document.getElementById("ac-gold20").value = 30;
+        document.getElementById("ac-xp20").value = 11250;
+      } else if (tierVal === "T3") {
+        document.getElementById("ac-tier1").value = "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)";
+        document.getElementById("ac-tier3").value = "กลุ่ม 3 (60 ทอง)";
+        document.getElementById("ac-gold20").value = 60;
+        document.getElementById("ac-xp20").value = 15000;
+      }
+    }
+
+    document.getElementById("ac-tier-select").addEventListener("change", e => {
+      applyTierPreset(e.target.value);
+    });
+
     function openEditAircraftModal(id) {
-      const ac = state.aircraft.find(x => x.id === id);
+      const isNew = id === -1;
+      const ac = isNew ? {
+        id: -1,
+        code: "",
+        name: "",
+        role: "Fighter",
+        tier1: "กลุ่ม 3 (Tier 3: 10/20/30 ทอง)",
+        tier3: "กลุ่ม 3 (60 ทอง)",
+        goldTo20: 60,
+        xpTo20: 15000,
+        parts: "2 / 4 / 1",
+        maxCap: 20,
+        owned: true,
+        level: 1,
+        cap: 5,
+        silverOwned: 0,
+        statusShort: "มีในคลังแล้ว (Lv.1/5)",
+        spw1: "",
+        spw2: "",
+        spw3: "",
+        multAir: 150,
+        multGnd: 87.5,
+        multShip: 50,
+        mslAir: 60,
+        mslGnd: 35,
+        mslShip: 20,
+        spw1Full: "",
+        spw1Dmg: "",
+        spw2Full: "",
+        spw2Dmg: "",
+        spw3Full: "",
+        spw3Dmg: "",
+        note1: "มีในคลังแล้ว (Lv.1/5)",
+        note3: ""
+      } : state.aircraft.find(x => x.id === id);
+
       if (!ac) return;
-      document.getElementById("edit-aircraft-title").textContent = `แก้ไขข้อมูล: #${ac.id} ${ac.name} (${ac.code})`;
+      document.getElementById("edit-aircraft-title").textContent = isNew
+        ? "เพิ่มเครื่องบินใหม่เข้าฐานข้อมูล (กรอกได้ครบทุกช่อง)"
+        : `แก้ไขข้อมูลเครื่องบิน: #${ac.id} ${ac.name} (${ac.code})`;
+
       document.getElementById("ac-id").value = ac.id;
-      document.getElementById("ac-status").value = ac.statusShort;
-      document.getElementById("ac-parts").value = ac.parts;
-      document.getElementById("ac-spw1").value = ac.spw1;
-      document.getElementById("ac-spw2").value = ac.spw2;
-      document.getElementById("ac-spw3").value = ac.spw3;
-      document.getElementById("ac-note1").value = ac.note1;
-      document.getElementById("ac-note3").value = ac.note3;
+      document.getElementById("ac-code").value = ac.code || "";
+      document.getElementById("ac-name").value = ac.name || "";
+      document.getElementById("ac-role").value = ac.role || "Fighter";
+
+      const t1 = String(ac.tier1 || "");
+      document.getElementById("ac-tier-select").value = t1.includes("กลุ่ม 1") ? "T1" : t1.includes("กลุ่ม 2") ? "T2" : t1.includes("กลุ่ม 3") ? "T3" : "CUSTOM";
+      document.getElementById("ac-tier1").value = ac.tier1 || "";
+      document.getElementById("ac-tier3").value = ac.tier3 || "";
+      document.getElementById("ac-gold20").value = Number(ac.goldTo20 ?? 60);
+      document.getElementById("ac-xp20").value = Number(ac.xpTo20 ?? 15000);
+      document.getElementById("ac-parts").value = ac.parts || "3 / 3 / 1";
+      document.getElementById("ac-maxcap").value = String(ac.maxCap || 20);
+      document.getElementById("ac-owned").value = ac.owned ? "true" : "false";
+      document.getElementById("ac-level").value = Number(ac.level || 1);
+      document.getElementById("ac-cap").value = String(ac.cap || 5);
+      document.getElementById("ac-silver-owned").value = Number(ac.silverOwned || 0);
+      document.getElementById("ac-status").value = ac.statusShort || "";
+      document.getElementById("ac-spw1").value = ac.spw1 || "";
+      document.getElementById("ac-spw2").value = ac.spw2 || "";
+      document.getElementById("ac-spw3").value = ac.spw3 || "";
+      document.getElementById("ac-mult-air").value = Number(ac.multAir ?? 100);
+      document.getElementById("ac-msl-air").value = Number(ac.mslAir ?? 40);
+      document.getElementById("ac-mult-gnd").value = Number(ac.multGnd ?? 100);
+      document.getElementById("ac-msl-gnd").value = Number(ac.mslGnd ?? 40);
+      document.getElementById("ac-mult-ship").value = Number(ac.multShip ?? 100);
+      document.getElementById("ac-msl-ship").value = Number(ac.mslShip ?? 40);
+      document.getElementById("ac-spw1-full").value = ac.spw1Full || "";
+      document.getElementById("ac-spw1-dmg").value = ac.spw1Dmg || "";
+      document.getElementById("ac-spw2-full").value = ac.spw2Full || "";
+      document.getElementById("ac-spw2-dmg").value = ac.spw2Dmg || "";
+      document.getElementById("ac-spw3-full").value = ac.spw3Full || "";
+      document.getElementById("ac-spw3-dmg").value = ac.spw3Dmg || "";
+      document.getElementById("ac-note1").value = ac.note1 || "";
+      document.getElementById("ac-note3").value = ac.note3 || "";
       document.getElementById("edit-aircraft-modal").classList.add("open");
     }
 
@@ -2230,22 +2439,74 @@
     }
     document.getElementById("close-aircraft-modal").addEventListener("click", closeAircraftModal);
     document.getElementById("cancel-aircraft-btn").addEventListener("click", closeAircraftModal);
+    document.getElementById("btn-add-aircraft").addEventListener("click", () => openEditAircraftModal(-1));
 
     document.getElementById("aircraft-form").addEventListener("submit", e => {
       e.preventDefault();
-      const id = Number(document.getElementById("ac-id").value);
-      const ac = state.aircraft.find(x => x.id === id);
-      if (ac) {
-        ac.statusShort = document.getElementById("ac-status").value;
-        ac.parts = document.getElementById("ac-parts").value;
-        ac.spw1 = document.getElementById("ac-spw1").value;
-        ac.spw2 = document.getElementById("ac-spw2").value;
-        ac.spw3 = document.getElementById("ac-spw3").value;
-        ac.note1 = document.getElementById("ac-note1").value;
-        ac.note3 = document.getElementById("ac-note3").value;
-        saveState();
-        render();
+      const rawId = Number(document.getElementById("ac-id").value);
+      const isNew = rawId === -1;
+      const nextId = isNew
+        ? (state.aircraft.reduce((max, x) => Math.max(max, Number(x.id || 0)), 0) + 1)
+        : rawId;
+
+      const spw1Short = document.getElementById("ac-spw1").value.trim() || "-";
+      const spw2Short = document.getElementById("ac-spw2").value.trim() || "-";
+      const spw3Short = document.getElementById("ac-spw3").value.trim() || "-";
+      const maxCapVal = Number(document.getElementById("ac-maxcap").value) === 25 ? 25 : 20;
+      const ownedVal = document.getElementById("ac-owned").value === "true";
+      const capVal = Math.min(maxCapVal, Math.max(5, Number(document.getElementById("ac-cap").value) || 5));
+      const lvlVal = Math.min(capVal, Math.max(1, Number(document.getElementById("ac-level").value) || 1));
+
+      const record = {
+        id: nextId,
+        code: document.getElementById("ac-code").value.trim(),
+        name: document.getElementById("ac-name").value.trim(),
+        role: document.getElementById("ac-role").value,
+        tier1: document.getElementById("ac-tier1").value.trim(),
+        tier3: document.getElementById("ac-tier3").value.trim(),
+        goldTo20: Number(document.getElementById("ac-gold20").value || 0),
+        xpTo20: Number(document.getElementById("ac-xp20").value || 0),
+        parts: document.getElementById("ac-parts").value.trim(),
+        maxCap: maxCapVal,
+        owned: ownedVal,
+        level: ownedVal ? lvlVal : 1,
+        cap: ownedVal ? capVal : 5,
+        silverOwned: Math.max(0, Number(document.getElementById("ac-silver-owned").value || 0)),
+        spw1: spw1Short,
+        spw2: spw2Short,
+        spw3: spw3Short,
+        statusShort: document.getElementById("ac-status").value.trim(),
+        note1: document.getElementById("ac-note1").value.trim(),
+        multAir: Number(document.getElementById("ac-mult-air").value || 0),
+        multGnd: Number(document.getElementById("ac-mult-gnd").value || 0),
+        multShip: Number(document.getElementById("ac-mult-ship").value || 0),
+        mslAir: Number(document.getElementById("ac-msl-air").value || 0),
+        mslGnd: Number(document.getElementById("ac-msl-gnd").value || 0),
+        mslShip: Number(document.getElementById("ac-msl-ship").value || 0),
+        spw1Full: document.getElementById("ac-spw1-full").value.trim() || spw1Short,
+        spw1Dmg: document.getElementById("ac-spw1-dmg").value.trim() || "-",
+        spw2Full: document.getElementById("ac-spw2-full").value.trim() || spw2Short,
+        spw2Dmg: document.getElementById("ac-spw2-dmg").value.trim() || "-",
+        spw3Full: document.getElementById("ac-spw3-full").value.trim() || spw3Short,
+        spw3Dmg: document.getElementById("ac-spw3-dmg").value.trim() || "-",
+        note3: document.getElementById("ac-note3").value.trim()
+      };
+
+      if (maxCapVal === 25) {
+        GROUP1_CODES.add(record.code);
       }
+
+      if (isNew) {
+        state.aircraft.push(record);
+      } else {
+        const idx = state.aircraft.findIndex(x => x.id === rawId);
+        if (idx !== -1) {
+          state.aircraft[idx] = record;
+        }
+      }
+
+      saveState();
+      render();
       closeAircraftModal();
     });
 
@@ -2380,17 +2641,100 @@
       closePlanModal();
     });
 
-    // Backup / Restore JSON Modal
+    // Backup / Restore JSON Modal & Direct File Export / Import
     const backupModal = document.getElementById("backup-modal");
-    document.getElementById("btn-backup").addEventListener("click", () => {
-      const payload = {
+
+    function buildExportPayload() {
+      return JSON.stringify({
         updatedAt: new Date().toISOString(),
         resources: state.resources,
         aircraft: state.aircraft,
         plan: state.plan
-      };
-      document.getElementById("backup-json").value = JSON.stringify(payload, null, 2);
+      }, null, 2);
+    }
+
+    function applyImportedJsonString(rawText) {
+      const parsed = JSON.parse(rawText);
+      if (Array.isArray(parsed.aircraft)) {
+        state.aircraft = normalizeAircraftList(parsed.aircraft);
+        state.aircraft.forEach(ac => {
+          if (Number(ac.maxCap) === 25) GROUP1_CODES.add(ac.code);
+        });
+      }
+      if (Array.isArray(parsed.plan)) {
+        state.plan = parsed.plan;
+      }
+      if (parsed.resources) {
+        state.resources = parsed.resources;
+        document.getElementById("res-zoll").value = state.resources.zoll || "";
+        document.getElementById("res-gold").value = state.resources.gold || "";
+        document.getElementById("res-xp").value = state.resources.xp || "";
+      }
+      simState.selected.clear();
+      simState.overrides = {};
+      saveState();
+      render();
+    }
+
+    document.getElementById("btn-backup").addEventListener("click", () => {
+      const ta = document.getElementById("backup-json");
+      ta.style.borderColor = "";
+      ta.value = buildExportPayload();
       backupModal.classList.add("open");
+    });
+
+    document.getElementById("btn-export-json").addEventListener("click", () => {
+      const jsonStr = buildExportPayload();
+      // Standard file download (works when running standalone / on GitHub Pages)
+      try {
+        const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `ac8_online_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {
+        // Ignore sandbox download restriction
+      }
+      // Also copy to clipboard & open the JSON modal with pre-selected text so it works 100% inside the preview too
+      const ta = document.getElementById("backup-json");
+      ta.style.borderColor = "";
+      ta.value = jsonStr;
+      backupModal.classList.add("open");
+      ta.focus();
+      ta.select();
+      try {
+        navigator.clipboard.writeText(jsonStr);
+      } catch (e) {
+        try { document.execCommand("copy"); } catch (err) {}
+      }
+    });
+
+    const jsonFileInput = document.getElementById("json-file-input");
+    document.getElementById("btn-import-file").addEventListener("click", () => {
+      jsonFileInput.value = "";
+      jsonFileInput.click();
+    });
+
+    jsonFileInput.addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          applyImportedJsonString(String(ev.target.result || ""));
+          backupModal.classList.remove("open");
+        } catch (err) {
+          const ta = document.getElementById("backup-json");
+          ta.value = String(ev.target.result || "");
+          ta.style.borderColor = "#ef4444";
+          backupModal.classList.add("open");
+        }
+      };
+      reader.readAsText(file);
     });
 
     document.getElementById("close-backup-modal").addEventListener("click", () => {
@@ -2410,17 +2754,7 @@
     document.getElementById("btn-import-json").addEventListener("click", () => {
       const raw = document.getElementById("backup-json").value;
       try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.aircraft)) state.aircraft = normalizeAircraftList(parsed.aircraft);
-        if (Array.isArray(parsed.plan)) state.plan = parsed.plan;
-        if (parsed.resources) {
-          state.resources = parsed.resources;
-          document.getElementById("res-zoll").value = state.resources.zoll || "";
-          document.getElementById("res-gold").value = state.resources.gold || "";
-          document.getElementById("res-xp").value = state.resources.xp || "";
-        }
-        saveState();
-        render();
+        applyImportedJsonString(raw);
         backupModal.classList.remove("open");
       } catch (err) {
         const ta = document.getElementById("backup-json");
